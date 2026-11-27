@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Secret Santa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: jolly, a little silly, careful with secrets
+   IDEA: a Christmas card that turns into a night-sky show
+   PICTURE: Santas, a reindeer sleigh and snow over a midnight sky at the draw
+   COLOUR and TYPE: pine green, berry red, gold; Mountains of Christmas + Nunito
+   LAYOUT: green banner, then calm cards; two columns (for them / for you) */
+:root{--bg:#fbf7f2;--card:#fff;--ink:#22161a;--mute:#6f5d60;--line:#ecdcd5;--field:#fffdfb;--red:#c0172f;--red2:#960f22;--pine:#0e4d36;--pine2:#0a3a29;--gold:#f0b443;--soft:#fdf1e4;--mine:#c0172f;--theirs:#eef5f1;--theirsInk:#16322a}
+@media(prefers-color-scheme:dark){:root{--bg:#10151f;--card:#1a2130;--ink:#f3ece6;--mute:#aab2c0;--line:#2b3445;--field:#121826;--soft:#2a2418;--theirs:#22303a;--theirsInk:#e6f1ec}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.xmas{font-family:"Mountains of Christmas",Georgia,serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+[hidden]{display:none!important}
+.demo{background:var(--gold);color:#3a2600;text-align:center;font-weight:700;font-size:14px;padding:8px 14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px max(4vw,14px);background:var(--pine2);color:#fff}
+.brand{color:#fff;text-decoration:none;font:700 26px/1 "Mountains of Christmas",serif}
+.whoBar{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.band{background:radial-gradient(110% 120% at 50% 0%,#17704f 0%,var(--pine) 55%,var(--pine2) 100%);color:#fff;text-align:center;padding:clamp(28px,5vw,56px) max(5vw,16px);position:relative;overflow:hidden}
+.band::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#fff 1.3px,transparent 1.8px),radial-gradient(#fff 1px,transparent 1.4px);background-size:52px 52px,31px 31px;background-position:0 0,14px 20px;opacity:.16;pointer-events:none}
+.band>*{position:relative}
+.band h1{font-size:clamp(40px,7vw,64px)}
+.band p{margin:10px auto 0;max-width:36em;color:#d9efe5;font-size:17px}
+.band .gname{font-size:clamp(52px,11vw,92px);color:#fff;text-shadow:0 3px 0 var(--red);overflow-wrap:anywhere;margin-top:4px}
+.facts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.facts span{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:5px 14px;font-weight:700;font-size:15px;white-space:nowrap}
+.hat{width:120px;height:auto;display:block;margin:0 auto 6px}
+main{max-width:1080px;margin:0 auto;padding:clamp(20px,3vw,36px) max(4vw,14px) 64px}
+.narrow{max-width:720px;margin:0 auto;display:grid;gap:20px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.col{display:grid;gap:20px}
+.colhead{font:800 13px/1 Nunito;color:var(--mute);letter-spacing:.02em;margin:0 0 -8px 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,26px);box-shadow:0 12px 30px -20px rgba(60,10,20,.35)}
+.card h2{font-size:clamp(26px,3.6vw,34px);margin-bottom:4px}
+.card .sub{margin:0 0 16px;color:var(--mute)}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:5px}
+input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;min-height:46px}
+input:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(192,23,47,.18)}
+.codeIn{font:800 24px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-align:center;text-transform:uppercase;min-height:60px}
+.grid3{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:12px}
+.prow{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1.3fr) 44px;gap:8px;align-items:center;margin-bottom:8px}
+.num{font-weight:800;color:var(--mute);text-align:center}
+.btn{font:inherit;font-weight:800;font-size:16px;min-height:46px;padding:10px 18px;border-radius:12px;border:0;cursor:pointer;background:var(--red);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--red2)}.btn:disabled{opacity:.6;cursor:wait}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--red);color:var(--red)}
+.btn.light{background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.4);color:#fff}
+.btn.light:hover{background:rgba(255,255,255,.25)}
+.btn.small{min-height:38px;padding:6px 12px;font-size:14px}
+.btn.wide{width:100%;font-size:18px;min-height:54px;margin-top:8px}
+.btn:focus-visible,.icon:focus-visible,a:focus-visible,.drawBtn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.icon{width:44px;height:44px;flex:none;border-radius:11px;border:1.5px solid var(--line);background:transparent;color:var(--mute);font-size:22px;line-height:1;cursor:pointer}
+.icon:hover{color:var(--red);border-color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.status{margin:10px 0 0;font-weight:700;color:var(--red);min-height:1.3em}
+.ok{color:#1f8a5b}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px;margin:14px 0 0}
+.link{background:none;border:0;padding:0;color:var(--red);font:inherit;font-weight:800;cursor:pointer;text-decoration:underline}
+.inv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.inv:first-child{border-top:0}
+.inv b{font-size:18px}.inv small{display:block;color:var(--mute);overflow-wrap:anywhere}
+.pill{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px;margin-left:6px;background:var(--line);color:var(--mute)}
+.pill.sent{background:#d8f1e4;color:#14603f}.pill.fail{background:#fbdcdf;color:#9b1325}
+.drawBtn{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;width:clamp(200px,48vw,260px);aspect-ratio:1;margin:24px auto 6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8384f,var(--red) 55%,var(--red2));color:#fff;font:700 clamp(46px,9vw,60px)/1 "Mountains of Christmas",serif;box-shadow:0 0 0 10px rgba(240,180,67,.35),0 18px 40px rgba(0,0,0,.35);animation:pulse 1.8s ease-in-out infinite}
+.drawBtn:hover{filter:brightness(1.08)}
+@keyframes pulse{50%{box-shadow:0 0 0 22px rgba(240,180,67,.12),0 18px 40px rgba(0,0,0,.35)}}
+.wl{margin:0;padding:0;list-style:none;counter-reset:w}
+.wl li{counter-increment:w;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.wl li::before{content:counter(w);width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+.wl a{display:block;color:#1f8a5b;font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.wl .w{overflow-wrap:anywhere}
+.empty{color:var(--mute);font-style:italic;margin:4px 0}
+.wrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 44px;gap:8px;margin-bottom:8px}
+.saved{font-size:14px;font-weight:700;color:var(--mute)}
+.chat .msgs{height:300px;overflow-y:auto;background:var(--field);border:1.5px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:82%;align-self:flex-start;background:var(--theirs);color:var(--theirsInk);border-radius:14px 14px 14px 4px;padding:7px 12px}
+.msg.me{align-self:flex-end;background:var(--mine);color:#fff;border-radius:14px 14px 4px 14px}
+.msg .by{display:block;font-size:12px;font-weight:800;opacity:.8}
+.msg p{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.msg time{display:block;font-size:11px;opacity:.7;text-align:right}
+.chat form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.foot{text-align:center;color:var(--mute);font-size:15px;margin-top:22px}
+
+/* ---------- the draw show ---------- */
+#show{position:fixed;inset:0;z-index:50;overflow:hidden;background:radial-gradient(120% 90% at 70% 0%,#2f4fa3 0%,#152c6c 42%,#0a1438 100%);color:#fff}
+#show .moon{position:absolute;right:9%;top:7%;width:clamp(56px,9vw,96px);aspect-ratio:1;border-radius:50%;background:#fff6d6;box-shadow:0 0 70px 24px rgba(255,240,190,.32)}
+#show .hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:22vh}
+#snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.85;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(40px,112vh,0)}}
+.sleighwrap{position:absolute;top:15%;left:0;width:min(640px,96vw);transform:translateX(-110%)}
+.sleighwrap svg{width:100%;height:auto;display:block;overflow:visible}
+.go .sleighwrap{animation:fly 4.4s ease-in-out forwards}
+@keyframes fly{0%{transform:translate(-110%,50px) rotate(5deg)}50%{transform:translate(calc(50vw - 50%),0) rotate(-2deg)}100%{transform:translate(110vw,-70px) rotate(-7deg)}}
+.rd{transform-box:fill-box;transform-origin:center;animation:bob .36s ease-in-out infinite alternate}
+.rd.b{animation-delay:-.12s}.rd.c{animation-delay:-.24s}
+@keyframes bob{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+.santa{position:absolute;width:clamp(72px,11vw,124px);transform:translate(-50%,-50%) scale(0);animation:pop .5s cubic-bezier(.3,1.7,.5,1) forwards}
+.santa svg{width:100%;height:auto;display:block;animation:wob .5s ease-in-out .5s infinite alternate}
+.santa b{position:absolute;left:58%;top:-10px;background:#fff;color:var(--red);font:800 clamp(13px,1.7vw,17px)/1.1 Nunito,sans-serif;padding:6px 10px;border-radius:14px 14px 14px 4px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+@keyframes pop{to{transform:translate(-50%,-50%) scale(1)}}
+@keyframes wob{from{rotate:-9deg}to{rotate:9deg}}
+.bye .santa{animation:away .6s ease-in forwards}
+@keyframes away{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-260%) scale(.3);opacity:0}}
+#hoho{position:absolute;left:50%;top:50%;width:94vw;text-align:center;transform:translate(-50%,-50%) scale(.5);font:700 clamp(46px,11vw,124px)/1 "Mountains of Christmas",serif;text-shadow:0 5px 0 var(--red),0 0 40px rgba(255,255,255,.45);opacity:0;transition:transform .4s cubic-bezier(.3,1.6,.5,1),opacity .3s;pointer-events:none}
+#hoho.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#revealCard{position:absolute;left:50%;top:50%;width:min(440px,90vw);transform:translate(-50%,-50%) scale(.3) rotate(-10deg);opacity:0;pointer-events:none;background:#fffdf8;color:#2a1216;border-radius:24px;padding:30px 24px 26px;text-align:center;box-shadow:0 0 0 6px var(--red),0 0 0 10px var(--gold),0 30px 80px rgba(0,0,0,.55);transition:transform .7s cubic-bezier(.3,1.5,.5,1),opacity .3s}
+#revealCard.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1) rotate(0)}
+#revealCard .lbl{font-weight:800;color:#6f5d60}
+#revealCard .who{font:700 clamp(46px,11vw,74px)/1.02 "Mountains of Christmas",serif;color:var(--red);margin:8px 0 14px;overflow-wrap:anywhere}
+#revealCard .hint{font-size:14px;color:#6f5d60;margin:0 0 16px}
+.skip{position:absolute;top:14px;right:14px;z-index:3}
+.cf{position:absolute;left:50%;top:50%;width:10px;height:15px;border-radius:2px;animation:burst 1.8s cubic-bezier(.1,.75,.3,1) forwards}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+
+/* ---------- background music ---------- */
+.music{position:fixed;right:14px;bottom:14px;z-index:60;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px 8px 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:var(--pine2);color:#fff;font:800 14px/1 Nunito,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.music:hover{background:var(--pine)}
+.music:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.music .bars{display:inline-flex;align-items:flex-end;gap:2px;height:14px}
+.music .bars i{width:3px;height:4px;background:var(--gold);border-radius:1px}
+.music.playing .bars i{animation:eq .9s ease-in-out infinite alternate}
+.music.playing .bars i:nth-child(2){animation-delay:-.3s}.music.playing .bars i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{from{height:3px}to{height:14px}}
+.music.off .bars i{background:#9fb3aa}
+body{padding-bottom:64px}
+
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid3{grid-template-columns:minmax(0,1fr)}.prow{grid-template-columns:22px minmax(0,1fr) 44px}.prow .em{grid-column:2/3}.wrow{grid-template-columns:minmax(0,1fr) 44px}.wrow .wlk{grid-column:1/2}.inv{grid-template-columns:minmax(0,1fr)}.top .brand{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.drawBtn,.rd,.santa svg,#snow i,.music.playing .bars i{animation:none}}
+</style>
+<script src="config.js"></script>
+</head><body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="santa" viewBox="0 0 100 110">
+      <path d="M14 46 C20 20 40 4 62 6 C78 8 90 18 90 30 L82 34 C80 26 74 22 68 24 L86 46 Z" fill="#d1182f"/>
+      <circle cx="88" cy="32" r="8" fill="#fff"/>
+      <circle cx="50" cy="62" r="24" fill="#f6c9a8"/>
+      <circle cx="36" cy="66" r="5" fill="#f19a9a" opacity=".8"/><circle cx="64" cy="66" r="5" fill="#f19a9a" opacity=".8"/>
+      <circle cx="42" cy="58" r="3" fill="#2a1a1a"/><circle cx="58" cy="58" r="3" fill="#2a1a1a"/>
+      <path d="M22 62 C20 94 40 108 50 108 C60 108 80 94 78 62 C72 76 62 80 50 80 C38 80 28 76 22 62 Z" fill="#fff"/>
+      <ellipse cx="50" cy="84" rx="6" ry="4.5" fill="#8f2333"/>
+      <ellipse cx="42" cy="74" rx="10" ry="5.5" fill="#fff" stroke="#e6e6e6"/><ellipse cx="58" cy="74" rx="10" ry="5.5" fill="#fff" stroke="#e6e6e6"/>
+      <circle cx="50" cy="67" r="5.5" fill="#e88b7a"/>
+      <rect x="10" y="38" width="80" height="14" rx="7" fill="#fff"/>
+    </symbol>
+    <symbol id="deer" viewBox="0 0 130 100">
+      <path d="M40 66 l-6 26 M50 68 l2 24 M78 68 l-4 24 M88 64 l8 24" stroke="#5c3a24" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="64" cy="56" rx="34" ry="16" fill="#9a6440"/>
+      <ellipse cx="64" cy="62" rx="22" ry="8" fill="#c79670"/>
+      <path d="M90 50 C96 40 98 32 102 26" stroke="#9a6440" stroke-width="12" stroke-linecap="round" fill="none"/>
+      <ellipse cx="108" cy="24" rx="14" ry="9" fill="#9a6440"/>
+      <path d="M100 16 C96 6 90 4 86 2 M96 10 L90 12 M106 15 C110 5 116 2 120 1 M112 8 L118 10" stroke="#e9d7b7" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <circle cx="106" cy="21" r="2" fill="#1d120c"/>
+      <path d="M30 52 C24 50 22 46 24 42" stroke="#c79670" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <path d="M86 44 C88 54 98 56 104 50" stroke="#d1182f" stroke-width="4" fill="none"/>
+    </symbol>
+    <symbol id="sleigh" viewBox="0 0 170 110">
+      <ellipse cx="72" cy="30" rx="26" ry="22" fill="#8a5a3b"/>
+      <path d="M78 10 C84 4 92 6 92 14" stroke="#e9c27a" stroke-width="4" fill="none"/>
+      <rect x="96" y="36" width="26" height="30" rx="10" fill="#d1182f"/>
+      <use href="#santa" x="88" y="-2" width="42" height="46"/>
+      <path d="M20 46 C20 40 26 38 32 40 L150 40 C156 40 158 46 154 52 L138 78 C134 84 128 86 120 86 L44 86 C30 86 20 76 20 62 Z" fill="#c0172f"/>
+      <path d="M26 50 L148 50" stroke="#f0b443" stroke-width="4"/>
+      <path d="M8 96 C22 102 40 100 52 100 L140 100 C156 100 164 92 164 82" stroke="#f0b443" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M50 86 L46 100 M126 86 L130 100" stroke="#f0b443" stroke-width="4"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="demo" id="demoBar" hidden>Demo mode: everything is saved only in this browser. Add your Firebase settings in config.js to go live.</div>
+<header class="top">
+  <a class="brand" href="#">Secret Santa</a>
+  <div class="whoBar" id="whoBar" hidden><span id="whoName"></span><button class="btn light small" id="logout" type="button">Log out</button></div>
+</header>
+
+<!-- LOGIN -->
+<section id="vLogin" hidden>
+  <div class="band">
+    <svg class="hat" viewBox="0 0 100 110" aria-hidden="true"><use href="#santa"/></svg>
+    <h1>Ho ho ho!</h1>
+    <p>Enter the private code from your invite email to find out who you're buying for.</p>
+  </div>
+  <main><div class="narrow">
+    <form class="card" id="loginForm">
+      <label for="codeIn">Your private code</label>
+      <input id="codeIn" class="codeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" placeholder="ABCD-EFGH-JKMN">
+      <button class="btn wide" id="loginBtn" type="submit">Open my Secret Santa</button>
+      <p class="status" id="loginMsg" role="status"></p>
+    </form>
+    <p class="foot">Organizing this year? <a href="#organize" class="link">Set up a Secret Santa</a></p>
+  </div></main>
+</section>
+
+<!-- ORGANIZER -->
+<section id="vOrg" hidden>
+  <div class="band"><h1>Set up your Secret Santa</h1><p>Add everyone, including yourself. Each person gets an email with their own private code.</p></div>
+  <main><div class="narrow">
+    <div id="orgForm">
+      <div class="card">
+        <h2>The exchange</h2>
+        <p class="sub">Shown to everyone after they log in.</p>
+        <div class="grid3">
+          <div><label for="fE">Name</label><input id="fE" maxlength="40" placeholder="Friends Secret Santa"></div>
+          <div><label for="fB">Budget</label><input id="fB" maxlength="20" placeholder="₹1,000"></div>
+          <div><label for="fD">Gift exchange day</label><input id="fD" type="date"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:20px">
+        <h2>Who's playing</h2>
+        <p class="sub" id="peopleSub">Names and email addresses.</p>
+        <div id="people"></div>
+        <button class="btn ghost" id="addP" type="button">+ Add person</button>
+        <button class="btn wide" id="createBtn" type="button">Create invites</button>
+        <p class="status" id="orgMsg" role="status"></p>
+        <div class="note">Pairs are locked in secretly when you create the invites. Nobody, including you, can see who got whom. Each person only finds out their own when they press Draw.</div>
+      </div>
+    </div>
+    <div id="orgRes" hidden>
+      <div class="card">
+        <h2>Send the invites</h2>
+        <p class="sub" id="resSub"></p>
+        <div id="invList"></div>
+        <p class="status ok" id="resMsg" role="status"></p>
+        <div class="note" id="resNote"></div>
+      </div>
+      <div class="card" style="margin-top:20px">
+        <h2>You're playing too</h2>
+        <p class="sub">Use the code in your own invite email to log in and draw, just like everyone else.</p>
+        <div class="row"><a class="btn" href="#">Go to login</a><button class="btn ghost" id="resetBtn" type="button">Start a new Secret Santa</button></div>
+      </div>
+    </div>
+  </div></main>
+</section>
+
+<!-- BEFORE DRAW -->
+<section id="vDraw" hidden>
+  <div class="band">
+    <h1 id="drawHi">Hi!</h1>
+    <p>Your person has been sealed away. Make sure nobody's peeking at your screen, turn your sound on, then press the button.</p>
+    <button class="drawBtn" id="drawBtn" type="button">Draw!</button>
+    <div class="facts" id="drawFacts"></div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="vDash" hidden>
+  <div class="band">
+    <p style="margin:0 auto;font-weight:700">You're the Secret Santa for</p>
+    <div class="xmas gname" id="gName"></div>
+    <div class="facts" id="dashFacts"></div>
+    <div class="row" style="justify-content:center;margin-top:16px"><button class="btn light small" id="replay" type="button">Watch the draw again</button></div>
+  </div>
+  <main>
+    <div class="cols">
+      <div class="col">
+        <p class="colhead" id="forThemHead">SHOPPING FOR THEM</p>
+        <div class="card"><h2 id="theirTitle">Their wishlist</h2><p class="sub" id="theirSub"></p><div id="theirList"><p class="empty">Loading…</p></div></div>
+        <div class="card chat" id="chatG"><h2 id="chatGTitle">Chat</h2><p class="sub" id="chatGSub"></p><div class="msgs" aria-live="polite"></div>
+          <form><input maxlength="1000" placeholder="Ask them something…" aria-label="Message"><button class="btn" type="submit">Send</button></form><p class="status" role="status"></p></div>
+      </div>
+      <div class="col">
+        <p class="colhead">JUST FOR YOU</p>
+        <div class="card"><div class="row" style="justify-content:space-between"><h2>My wishlist</h2><span class="saved" id="savedMsg"></span></div>
+          <p class="sub">Only your Secret Santa can see this. Add, edit or remove wishes any time; changes save by themselves.</p>
+          <div id="myList"></div>
+          <button class="btn ghost" id="addWish" type="button">+ Add a wish</button></div>
+        <div class="card chat" id="chatS"><h2>Chat with my Secret Santa</h2><p class="sub">You don't know who they are, but they know it's you.</p><div class="msgs" aria-live="polite"></div>
+          <form><input maxlength="1000" placeholder="Drop a hint…" aria-label="Message"><button class="btn" type="submit">Send</button></form><p class="status" role="status"></p></div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- THE SHOW -->
+<div id="show" hidden>
+  <div class="moon"></div>
+  <svg class="hills" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120 C200 60 380 140 600 100 C820 60 1000 130 1200 90 L1200 200 L0 200 Z" fill="#dfe8ff"/><path d="M0 160 C240 110 460 170 700 140 C900 115 1060 160 1200 140 L1200 200 L0 200 Z" fill="#fff"/></svg>
+  <div id="snow"></div>
+  <div class="sleighwrap"><svg viewBox="0 0 640 120" aria-hidden="true">
+    <path d="M150 70 C220 60 300 66 330 62 C400 56 450 62 470 58 C520 52 560 58 590 50" stroke="#f0b443" stroke-width="2.5" fill="none"/>
+    <use href="#sleigh" x="0" y="10" width="170" height="110"/>
+    <use class="rd" href="#deer" x="190" y="20" width="120" height="92"/>
+    <use class="rd b" href="#deer" x="330" y="14" width="120" height="92"/>
+    <use class="rd c" href="#deer" x="470" y="6" width="120" height="92"/>
+    <circle class="rd c" cx="590" cy="30" r="5" fill="#ff2a3d"/>
+  </svg></div>
+  <div id="santas"></div>
+  <div id="hoho"></div>
+  <div id="confetti"></div>
+  <div id="revealCard" role="dialog" aria-label="Your Secret Santa person">
+    <div class="lbl">Ho ho ho! You're the Secret Santa for</div>
+    <div class="who" id="revealWho"></div>
+    <p class="hint">Shh, keep it to yourself.</p>
+    <button class="btn" id="showDone" type="button">Let's go</button>
+  </div>
+  <button class="btn light small skip" id="skip" type="button">Skip</button>
+</div>
+
+<audio id="bgm" preload="auto"></audio>
+<button class="music" id="musicBtn" type="button" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span id="musicLbl">Play music</span></button>
+
+<script type="module">
+const CFG = window.SANTA_CONFIG || {};
+const FB = CFG.firebase || {};
+const EJ = CFG.emailjs || {};
+const LIVE = !!(FB.projectId && !/PASTE/i.test(FB.projectId + FB.apiKey));
+const MAIL = !!(EJ.publicKey && EJ.serviceId && EJ.templateId && !/PASTE/i.test(EJ.publicKey + EJ.serviceId + EJ.templateId));
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ls = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const te = new TextEncoder(), td = new TextDecoder();
+const clean = s => String(s ?? '').replace(/[\u0000-\u001f]/g, ' ').trim();
+
+/* ---------- crypto: everything stored online is scrambled ---------- */
+function b64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s); }
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+const hex = u8 => Array.from(u8, b => b.toString(16).padStart(2, '0')).join('');
+const AL = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function newCode() { let s = ''; while (s.length < 12) { const b = rnd(1)[0]; if (b < 248) s += AL[b % 31]; } return s; }
+const normCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const fmtCode = c => (c.match(/.{1,4}/g) || []).join('-');
+const sha = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(s)));
+const codeId = async c => hex(await sha('secret-santa-id:' + c)).slice(0, 40);
+async function codeKey(c) {
+  const base = await crypto.subtle.importKey('raw', te.encode(c), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: te.encode('secret-santa-v1'), iterations: 150000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+const keyCache = new Map();
+const rawKey = b => { if (!keyCache.has(b)) keyCache.set(b, crypto.subtle.importKey('raw', unb64(b), 'AES-GCM', false, ['encrypt', 'decrypt'])); return keyCache.get(b); };
+async function enc(key, obj) { const iv = rnd(12); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, te.encode(JSON.stringify(obj)))); return b64(iv) + '.' + b64(ct); }
+async function dec(key, s) { try { const [a, b] = String(s).split('.'); const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(a) }, key, unb64(b)); return JSON.parse(td.decode(pt)); } catch (e) { return null; } }
+const newSecret = () => ({ id: hex(rnd(16)), key: b64(rnd(32)) });
+
+/* ---------- database: Firebase when live, this browser in demo mode ---------- */
+let DB;
+async function initDB() {
+  if (LIVE) {
+    const V = '10.12.2';
+    const app = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+    const fs = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+    const db = fs.getFirestore(app.initializeApp(FB));
+    const d = p => fs.doc(db, p);
+    DB = {
+      get: async p => { const s = await fs.getDoc(d(p)); return s.exists() ? s.data() : null; },
+      set: (p, v) => fs.setDoc(d(p), v),
+      update: (p, v) => fs.updateDoc(d(p), v),
+      watch: (p, cb) => fs.onSnapshot(d(p), s => cb(s.exists() ? s.data() : null), e => console.warn(e)),
+      add: (c, v) => fs.addDoc(fs.collection(db, c), v),
+      watchCol: (c, cb) => fs.onSnapshot(fs.query(fs.collection(db, c), fs.orderBy('at')), s => cb(s.docs.map(x => ({ id: x.id, ...x.data() }))), e => console.warn(e))
+    };
+  } else {
+    $('#demoBar').hidden = false;
+    const K = p => 'ssdemo:' + p, subs = new Map();
+    const fire = k => (subs.get(k) || []).forEach(f => f());
+    const on = (k, f) => { if (!subs.has(k)) subs.set(k, new Set()); subs.get(k).add(f); f(); return () => subs.get(k).delete(f); };
+    addEventListener('storage', e => { if (e.key && e.key.startsWith('ssdemo:')) fire(e.key); });
+    DB = {
+      get: async p => ls.get(K(p)),
+      set: async (p, v) => { ls.set(K(p), v); fire(K(p)); },
+      update: async (p, v) => { const o = ls.get(K(p)); if (!o) throw new Error('missing'); ls.set(K(p), { ...o, ...v }); fire(K(p)); },
+      watch: (p, cb) => on(K(p), () => cb(ls.get(K(p)))),
+      add: async (c, v) => { const arr = ls.get(K(c)) || []; arr.push({ id: hex(rnd(8)), ...v }); ls.set(K(c), arr); fire(K(c)); },
+      watchCol: (c, cb) => on(K(c), () => cb((ls.get(K(c)) || []).slice().sort((a, b) => a.at - b.at)))
+    };
+  }
+}
+
+/* ---------- helpers ---------- */
+const fmtDate = d => { if (!d) return ''; const x = new Date(d + 'T00:00'); return isNaN(x) ? d : x.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'long' }); };
+const fmtTime = t => { const x = new Date(t); return isNaN(x) ? '' : x.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); };
+const fixUrl = u => { u = clean(u); if (!u) return ''; if (!/^https?:\/\//i.test(u)) u = 'https://' + u; return u.replace(/^http:/i, 'https:'); };
+const safeLink = l => (typeof l === 'string' && l.startsWith('https://')) ? `<a href="${esc(l)}" target="_blank" rel="noopener noreferrer">${esc(l.replace(/^https:\/\/(www\.)?/, '').slice(0, 70))}</a>` : '';
+const factsHtml = o => [o.e, o.b && 'Budget ' + o.b, o.d && fmtDate(o.d)].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('');
+const siteUrl = () => location.origin + location.pathname;
+const VIEWS = ['vLogin', 'vOrg', 'vDraw', 'vDash'];
+const show = id => { VIEWS.forEach(v => $('#' + v).hidden = v !== id); scrollTo(0, 0); };
+
+/* ---------- organizer ---------- */
+let ORG = ls.get('ss-org') || { e: '', b: '', d: '', people: Array.from({ length: 5 }, () => ({ n: '', m: '' })), game: null };
+const saveOrg = () => ls.set('ss-org', ORG);
+const okEmail = m => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m);
+
+function showOrg() {
+  show('vOrg');
+  $('#orgForm').hidden = !!ORG.game; $('#orgRes').hidden = !ORG.game;
+  if (ORG.game) return renderInvites();
+  $('#fE').value = ORG.e; $('#fB').value = ORG.b; $('#fD').value = ORG.d;
+  $('#peopleSub').textContent = MAIL ? 'Names and email addresses. Invites are emailed automatically.' : 'Names and email addresses. You\'ll send each invite from your own email.';
+  renderPeople();
+}
+function renderPeople() {
+  $('#people').innerHTML = ORG.people.map((p, i) => `<div class="prow"><span class="num">${i + 1}</span>
+    <input data-i="${i}" data-f="n" maxlength="30" placeholder="Name" aria-label="Name ${i + 1}" value="${esc(p.n)}">
+    <input class="em" data-i="${i}" data-f="m" type="email" maxlength="80" placeholder="Email" aria-label="Email ${i + 1}" value="${esc(p.m)}">
+    <button class="icon" type="button" data-rm="${i}" aria-label="Remove person ${i + 1}">×</button></div>`).join('');
+}
+$('#orgForm').addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.f) ORG.people[+t.dataset.i][t.dataset.f] = t.value;
+  else { ORG.e = clean($('#fE').value); ORG.b = clean($('#fB').value); ORG.d = $('#fD').value; }
+  saveOrg(); $('#orgMsg').textContent = '';
+});
+$('#people').addEventListener('click', e => {
+  const b = e.target.closest('[data-rm]'); if (!b) return;
+  ORG.people.splice(+b.dataset.rm, 1); if (!ORG.people.length) ORG.people.push({ n: '', m: '' });
+  saveOrg(); renderPeople();
+});
+$('#addP').addEventListener('click', () => { ORG.people.push({ n: '', m: '' }); saveOrg(); renderPeople(); $('#people .prow:last-child input').focus(); });
+
+$('#createBtn').addEventListener('click', async () => {
+  const msg = $('#orgMsg'), btn = $('#createBtn');
+  const ppl = ORG.people.map(p => ({ n: clean(p.n), m: clean(p.m) })).filter(p => p.n || p.m);
+  if (ppl.some(p => !p.n)) return msg.textContent = 'Every email needs a name next to it.';
+  if (ppl.length < 3) return msg.textContent = 'Add at least 3 people.';
+  const seen = new Set();
+  for (const p of ppl) { const k = p.n.toLowerCase(); if (seen.has(k)) return msg.textContent = `"${p.n}" is in the list twice. Add a surname initial to tell them apart.`; seen.add(k); }
+  const bad = ppl.find(p => !okEmail(p.m)); if (bad) return msg.textContent = `Check ${bad.n}'s email address.`;
+  btn.disabled = true;
+  try {
+    const n = ppl.length, codes = ppl.map(newCode), wl = ppl.map(newSecret), th = ppl.map(newSecret);
+    const order = [...Array(n).keys()];
+    for (let i = n - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [order[i], order[j]] = [order[j], order[i]]; }
+    const giftee = []; order.forEach((p, j) => giftee[p] = order[(j + 1) % n]);
+    const info = { e: ORG.e, b: ORG.b, d: ORG.d };
+    for (let i = 0; i < n; i++) {
+      btn.textContent = `Sealing invites… ${i + 1} of ${n}`;
+      const g = giftee[i];
+      const prof = { v: 1, ...info, me: ppl[i].n, wl: wl[i], giftee: { name: ppl[g].n, wl: wl[g], th: th[g] }, santaTh: th[i] };
+      await DB.set('people/' + await codeId(codes[i]), { box: await enc(await codeKey(codes[i]), prof), drawn: false });
+    }
+    ORG.game = { ...info, at: Date.now(), rows: ppl.map((p, i) => ({ n: p.n, m: p.m, code: codes[i], sent: false, st: '' })) };
+    saveOrg(); showOrg();
+    if (MAIL) for (let i = 0; i < n; i++) await sendOne(i);
+  } catch (e) {
+    console.error(e); msg.textContent = 'Couldn\'t save the invites. Check your internet connection and Firebase settings, then try again.';
+  } finally { btn.disabled = false; btn.textContent = 'Create invites'; }
+});
+
+function inviteText(r) {
+  const g = ORG.game;
+  return [`Ho ho ho, ${r.n}!`, '', `You're invited to ${g.e || 'our Secret Santa'}.`, '',
+    `Your private code: ${fmtCode(r.code)}`, '', `Open this link, then press Draw to find out who you're buying for:`, `${siteUrl()}#code=${r.code}`, '',
+    'Keep your code to yourself. It\'s your login for your wishlist and chats.',
+    ...(g.b ? ['', `Budget: ${g.b}`] : []), ...(g.d ? [`Gift exchange: ${fmtDate(g.d)}`] : [])].join('\n');
+}
+let ejP = null;
+const loadEJ = () => ejP ||= new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js'; s.onload = () => res(window.emailjs); s.onerror = rej; document.head.appendChild(s); });
+async function sendOne(i) {
+  const r = ORG.game.rows[i]; r.st = 'sending'; renderInvites();
+  try {
+    const ej = await loadEJ();
+    await ej.send(EJ.serviceId, EJ.templateId, { to_email: r.m, to_name: r.n, event_name: ORG.game.e || 'Secret Santa', code: fmtCode(r.code), link: `${siteUrl()}#code=${r.code}`, message: inviteText(r) }, { publicKey: EJ.publicKey });
+    r.sent = true; r.st = '';
+  } catch (e) { console.warn(e); r.st = 'failed'; }
+  saveOrg(); renderInvites();
+}
+function renderInvites() {
+  const g = ORG.game;
+  $('#resSub').textContent = MAIL ? 'Invites go out by email automatically. You never see anyone\'s code.' : 'Press each button to open a ready-to-send email in your mail app, then hit send.';
+  $('#resNote').textContent = MAIL ? 'If an invite failed, check that person\'s email address and press Send again.'
+    : 'Each email contains that person\'s code, so don\'t read it before you send it. If the button doesn\'t open your mail app, use Copy invite and paste it into an email or WhatsApp.';
+  $('#invList').innerHTML = g.rows.map((r, i) => {
+    const pill = r.st === 'sending' ? '<span class="pill">Sending…</span>' : r.st === 'failed' ? '<span class="pill fail">Failed</span>' : r.sent ? '<span class="pill sent">Sent</span>' : '<span class="pill">Not sent</span>';
+    const mail = `mailto:${encodeURIComponent(r.m)}?subject=${encodeURIComponent((g.e || 'Secret Santa') + ': your invite')}&body=${encodeURIComponent(inviteText(r))}`;
+    const btns = MAIL ? `<button class="btn ${r.sent ? 'ghost' : ''}" type="button" data-send="${i}">${r.sent ? 'Resend' : 'Send'}</button>`
+      : `<a class="btn" href="${esc(mail)}" data-mailto="${i}">Email invite</a><button class="btn ghost" type="button" data-copy="${i}">Copy invite</button>`;
+    return `<div class="inv"><div><b>${esc(r.n)}</b>${pill}<small>${esc(r.m)}</small></div><div class="row">${btns}</div></div>`;
+  }).join('');
+}
+$('#invList').addEventListener('click', async e => {
+  const s = e.target.closest('[data-send]'), m = e.target.closest('[data-mailto]'), c = e.target.closest('[data-copy]');
+  if (s) return sendOne(+s.dataset.send);
+  const i = m ? +m.dataset.mailto : c ? +c.dataset.copy : -1; if (i < 0) return;
+  const r = ORG.game.rows[i];
+  if (c) { try { await navigator.clipboard.writeText(inviteText(r)); $('#resMsg').textContent = `${r.n}'s invite is copied. Paste it into an email or chat to them.`; } catch (err) { $('#resMsg').textContent = 'Copying isn\'t allowed here. Use Email invite instead.'; } }
+  else $('#resMsg').textContent = `Opening an email to ${r.n}…`;
+  r.sent = true; saveOrg(); setTimeout(renderInvites, 400);
+});
+let resetArmed = false;
+$('#resetBtn').addEventListener('click', e => {
+  if (!resetArmed) { resetArmed = true; e.target.textContent = 'Tap again: old invites stop mattering'; setTimeout(() => { resetArmed = false; e.target.textContent = 'Start a new Secret Santa'; }, 4000); return; }
+  ORG.game = null; saveOrg(); resetArmed = false; e.target.textContent = 'Start a new Secret Santa'; showOrg();
+});
+
+/* ---------- login ---------- */
+let ME = null, MEID = null, unsubs = [], mounted = false;
+async function login(code, quiet) {
+  const msg = $('#loginMsg'), btn = $('#loginBtn'); msg.textContent = '';
+  if (code.length !== 12) { show('vLogin'); if (!quiet) msg.textContent = 'Codes have 12 letters and numbers, like ABCD-EFGH-JKMN.'; return; }
+  btn.disabled = true; btn.textContent = 'Checking your code…';
+  try {
+    const id = await codeId(code), doc = await DB.get('people/' + id);
+    const prof = doc && await dec(await codeKey(code), doc.box);
+    if (!prof) { ls.del('ss-code'); show('vLogin'); $('#codeIn').value = fmtCode(code); msg.textContent = 'That code doesn\'t match any invite. Check it against your email.'; return; }
+    ME = prof; ME.drawn = !!doc.drawn; MEID = id; ls.set('ss-code', code);
+    $('#whoName').textContent = 'Hi ' + ME.me; $('#whoBar').hidden = false;
+    ME.drawn ? showDash() : showDrawView();
+  } catch (e) { console.error(e); show('vLogin'); msg.textContent = 'Couldn\'t reach the Secret Santa database. Check your connection and try again.'; }
+  finally { btn.disabled = false; btn.textContent = 'Open my Secret Santa'; }
+}
+$('#loginForm').addEventListener('submit', e => { e.preventDefault(); login(normCode($('#codeIn').value)); });
+$('#codeIn').addEventListener('input', e => { const c = normCode(e.target.value).slice(0, 12); e.target.value = fmtCode(c); });
+$('#logout').addEventListener('click', () => {
+  ls.del('ss-code'); unsubs.forEach(f => { try { f(); } catch (e) {} }); unsubs = []; mounted = false; ME = null; MEID = null;
+  $('#whoBar').hidden = true; $('#codeIn').value = ''; location.hash = ''; show('vLogin');
+});
+
+function showDrawView() { $('#drawHi').textContent = `Hi ${ME.me}!`; $('#drawFacts').innerHTML = factsHtml(ME); show('vDraw'); }
+$('#drawBtn').addEventListener('click', () => playShow(ME.giftee.name, async () => {
+  if (!ME.drawn) { ME.drawn = true; try { await DB.update('people/' + MEID, { drawn: true }); } catch (e) { console.warn(e); } }
+  showDash();
+}));
+$('#replay').addEventListener('click', () => playShow(ME.giftee.name, () => {}));
+
+/* ---------- dashboard ---------- */
+async function showDash() {
+  const G = ME.giftee.name;
+  $('#gName').textContent = G; $('#dashFacts').innerHTML = factsHtml(ME);
+  $('#forThemHead').textContent = 'SHOPPING FOR ' + G.toUpperCase();
+  $('#theirTitle').textContent = `${G}'s wishlist`;
+  $('#theirSub').textContent = `Updates live whenever ${G} changes it.`;
+  $('#chatGTitle').textContent = `Chat with ${G}`;
+  $('#chatGSub').textContent = `${G} sees you only as "Secret Santa". Ask about sizes, favourite colours, anything.`;
+  show('vDash');
+  if (mounted) return; mounted = true;
+
+  const gk = await rawKey(ME.giftee.wl.key);
+  unsubs.push(DB.watch('wishlists/' + ME.giftee.wl.id, async d => {
+    const el = $('#theirList');
+    const o = d && await dec(gk, d.box);
+    const items = o && Array.isArray(o.items) ? o.items.filter(it => it && clean(it.w)) : [];
+    el.innerHTML = items.length ? `<ol class="wl">${items.map(it => `<li><div><span class="w">${esc(clean(it.w))}</span>${safeLink(it.l)}</div></li>`).join('')}</ol>`
+      : `<p class="empty">${esc(G)} hasn't added any wishes yet. Check back soon, or nudge them in the chat.</p>`;
+  }));
+
+  const mk = await rawKey(ME.wl.key);
+  const mine = await DB.get('wishlists/' + ME.wl.id);
+  const mo = mine && await dec(mk, mine.box);
+  myItems = mo && Array.isArray(mo.items) ? mo.items.map(it => ({ w: clean(it.w), l: clean(it.l) })) : [];
+  myKey = mk; renderMine();
+
+  mountChat($('#chatG'), ME.giftee.th, 's', G, 'You, as Secret Santa');
+  mountChat($('#chatS'), ME.santaTh, 'g', 'Your Secret Santa', 'You');
+}
+
+let myItems = [], myKey = null, saveTimer = null, saving = false, again = false;
+function renderMine() {
+  $('#myList').innerHTML = myItems.length ? myItems.map((it, i) => `<div class="wrow">
+      <input class="wt" data-i="${i}" maxlength="140" placeholder="What would you love?" aria-label="Wish ${i + 1}" value="${esc(it.w)}">
+      <input class="wlk" data-i="${i}" maxlength="400" placeholder="Link (optional)" aria-label="Link for wish ${i + 1}" value="${esc(it.l)}">
+      <button class="icon" type="button" data-del="${i}" aria-label="Remove wish ${i + 1}">×</button></div>`).join('')
+    : '<p class="empty" style="margin-bottom:12px">No wishes yet. Your Santa is waiting for ideas!</p>';
+}
+$('#myList').addEventListener('input', e => { const t = e.target, i = +t.dataset.i; if (isNaN(i)) return; myItems[i][t.classList.contains('wt') ? 'w' : 'l'] = t.value; queueSave(); });
+$('#myList').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; myItems.splice(+b.dataset.del, 1); renderMine(); queueSave(0); });
+$('#addWish').addEventListener('click', () => { myItems.push({ w: '', l: '' }); renderMine(); $('#myList .wrow:last-child .wt').focus(); });
+function queueSave(ms = 700) { $('#savedMsg').textContent = 'Saving…'; clearTimeout(saveTimer); saveTimer = setTimeout(saveMine, ms); }
+async function saveMine() {
+  if (saving) { again = true; return; }
+  saving = true;
+  try {
+    const items = myItems.map(it => ({ w: clean(it.w).slice(0, 140), l: fixUrl(it.l).slice(0, 400) })).filter(it => it.w);
+    await DB.set('wishlists/' + ME.wl.id, { box: await enc(myKey, { items, t: Date.now() }), at: Date.now() });
+    $('#savedMsg').textContent = 'Saved ✓';
+  } catch (e) { console.warn(e); $('#savedMsg').textContent = 'Not saved. Check your connection.'; }
+  saving = false; if (again) { again = false; saveMine(); }
+}
+
+async function mountChat(box, th, myRole, theirLabel, myLabel) {
+  const k = await rawKey(th.key), cache = new Map(), list = box.querySelector('.msgs'), form = box.querySelector('form'), input = form.querySelector('input'), st = box.querySelector('.status');
+  let tok = 0;
+  unsubs.push(DB.watchCol('threads/' + th.id + '/msgs', async docs => {
+    const my = ++tok;
+    for (const m of docs) if (!cache.has(m.id)) { const o = await dec(k, m.box); cache.set(m.id, o && typeof o.text === 'string' ? o.text : null); }
+    if (my !== tok) return;
+    const shown = docs.filter(m => cache.get(m.id));
+    list.innerHTML = shown.length ? shown.map(m => { const me = m.from === myRole; return `<div class="msg${me ? ' me' : ''}"><span class="by">${esc(me ? myLabel : theirLabel)}</span><p>${esc(cache.get(m.id))}</p><time>${esc(fmtTime(m.at))}</time></div>`; }).join('')
+      : '<p class="empty">No messages yet. Say hi!</p>';
+    list.scrollTop = list.scrollHeight;
+  }));
+  form.addEventListener('submit', async e => {
+    e.preventDefault(); const t = input.value.trim().slice(0, 1000); if (!t) return;
+    input.value = ''; st.textContent = '';
+    try { await DB.add('threads/' + th.id + '/msgs', { box: await enc(k, { text: t }), from: myRole, at: Date.now() }); }
+    catch (err) { console.warn(err); input.value = t; st.textContent = 'Message not sent. Check your connection and try again.'; }
+  });
+}
+
+/* ---------- the draw show ---------- */
+let timers = [], doneCb = null;
+function jingle() {
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const F = { C: 523.25, D: 587.33, E: 659.25, G: 783.99 };
+    const tune = [['E', 1], ['E', 1], ['E', 2], ['E', 1], ['E', 1], ['E', 2], ['E', 1], ['G', 1], ['C', 1.5], ['D', .5], ['E', 4]];
+    let t = ac.currentTime + .05; const beat = .2;
+    for (const [n, len] of tune) {
+      for (const [mult, vol, type] of [[1, .16, 'triangle'], [2, .05, 'sine']]) {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = type; o.frequency.value = F[n] * mult;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + len * beat * .95);
+        o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len * beat);
+      }
+      t += len * beat;
+    }
+    setTimeout(() => ac.close(), 6000);
+  } catch (e) {}
+}
+function speak(text) { try { const u = new SpeechSynthesisUtterance(text); u.pitch = .3; u.rate = .82; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+function playShow(name, done) {
+  const ov = $('#show'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  doneCb = done; timers.forEach(clearTimeout); timers = [];
+  $('#revealWho').textContent = name; $('#revealCard').classList.remove('on'); $('#hoho').classList.remove('on'); $('#confetti').innerHTML = '';
+  const sn = $('#santas'); sn.innerHTML = ''; sn.classList.remove('bye');
+  $('#snow').innerHTML = Array.from({ length: 70 }, () => { const s = (2 + Math.random() * 5).toFixed(1); return `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${s}px;height:${s}px;animation-duration:${(5 + Math.random() * 6).toFixed(1)}s;animation-delay:-${(Math.random() * 10).toFixed(1)}s"></i>`; }).join('');
+  ov.hidden = false; document.body.style.overflow = 'hidden';
+  ov.classList.remove('go'); void ov.offsetWidth; ov.classList.add('go');
+  const T = (ms, f) => timers.push(setTimeout(f, reduce ? 0 : ms));
+  duck(true); jingle(); T(250, () => speak('Ho ho ho! Merry Christmas!'));
+  if (!reduce) {
+    const spots = [[12, 22], [86, 30], [24, 70], [76, 72], [50, 18], [8, 50], [92, 58], [38, 84], [64, 86], [30, 40], [70, 40], [18, 86], [84, 84], [50, 78], [60, 26], [40, 24]];
+    spots.forEach(([x, y], i) => T(150 + i * 210, () => {
+      const el = document.createElement('div'); el.className = 'santa';
+      el.style.left = x + '%'; el.style.top = y + '%';
+      el.innerHTML = `<svg viewBox="0 0 100 110" aria-hidden="true"><use href="#santa"/></svg><b>${i % 4 === 3 ? 'Merry Christmas!' : 'Ho ho ho!'}</b>`;
+      sn.appendChild(el);
+    }));
+    T(300, () => { $('#hoho').textContent = 'Ho ho ho!'; $('#hoho').classList.add('on'); });
+    T(1900, () => $('#hoho').classList.remove('on'));
+    T(2200, () => { $('#hoho').textContent = 'Merry Christmas!'; $('#hoho').classList.add('on'); });
+  }
+  T(4300, reveal);
+}
+function reveal() {
+  timers.forEach(clearTimeout); timers = [];
+  $('#santas').classList.add('bye'); $('#hoho').classList.remove('on');
+  $('#revealCard').classList.add('on');
+  const cols = ['#c0172f', '#f0b443', '#1f8a5b', '#ffffff', '#6fb7ff'];
+  $('#confetti').innerHTML = Array.from({ length: 90 }, (_, i) => {
+    const a = Math.random() * Math.PI * 2, r = 160 + Math.random() * 380;
+    return `<i class="cf" style="background:${cols[i % 5]};--x:${(Math.cos(a) * r).toFixed(0)}px;--y:${(Math.sin(a) * r).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg"></i>`;
+  }).join('');
+  $('#showDone').focus();
+}
+$('#skip').addEventListener('click', () => { speechSynthesis?.cancel?.(); reveal(); });
+$('#showDone').addEventListener('click', () => {
+  $('#show').hidden = true; document.body.style.overflow = ''; timers.forEach(clearTimeout); duck(false);
+  const f = doneCb; doneCb = null; if (f) f();
+});
+
+/* ---------- background music: both tracks, random order, on repeat ---------- */
+const TRACKS = ['music/christmas-at-hogwarts.mp3', 'music/somewhere-in-my-memory.mp3'];
+const VOL = .35, QUIET = .08;
+const bgm = $('#bgm'), mBtn = $('#musicBtn');
+const playlist = TRACKS.slice();
+for (let i = playlist.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [playlist[i], playlist[j]] = [playlist[j], playlist[i]]; }
+let track = 0, musicOn = ls.get('ss-music') !== false;
+bgm.src = playlist[0]; bgm.volume = VOL;
+function musicUI() {
+  const playing = !bgm.paused;
+  mBtn.classList.toggle('playing', playing); mBtn.classList.toggle('off', !musicOn);
+  mBtn.setAttribute('aria-pressed', String(playing));
+  $('#musicLbl').textContent = playing ? 'Music on' : musicOn ? 'Play music' : 'Music off';
+}
+const startMusic = () => { if (musicOn && bgm.paused) bgm.play().catch(() => {}); };
+bgm.addEventListener('ended', () => { track = (track + 1) % playlist.length; bgm.src = playlist[track]; startMusic(); });
+['play', 'pause'].forEach(ev => bgm.addEventListener(ev, musicUI));
+bgm.addEventListener('error', () => { mBtn.hidden = true; });
+// Browsers only allow sound after the visitor's first tap, click or key press.
+const unlock = e => {
+  if (mBtn.contains(e.target)) return;
+  startMusic();
+  if (!bgm.paused || !musicOn) ['pointerdown', 'keydown', 'touchstart'].forEach(ev => removeEventListener(ev, unlock, true));
+};
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, unlock, true));
+mBtn.addEventListener('click', () => {
+  if (musicOn && bgm.paused) return startMusic();
+  musicOn = !musicOn; ls.set('ss-music', musicOn);
+  musicOn ? startMusic() : bgm.pause(); musicUI();
+});
+const duck = on => { bgm.volume = on ? QUIET : VOL; };
+musicUI(); startMusic();
+
+/* ---------- routing ---------- */
+async function route() {
+  const h = location.hash.slice(1);
+  if (h.startsWith('code=')) {
+    const c = normCode(decodeURIComponent(h.slice(5))).slice(0, 12);
+    history.replaceState(null, '', location.pathname + location.search);
+    $('#codeIn').value = fmtCode(c); return login(c);
+  }
+  if (h === 'organize') return showOrg();
+  if (ME) return ME.drawn ? showDash() : showDrawView();
+  const saved = ls.get('ss-code');
+  if (saved) return login(saved, true);
+  show('vLogin');
+}
+addEventListener('hashchange', route);
+try { await initDB(); }
+catch (e) { console.error(e); show('vLogin'); $('#loginMsg').textContent = 'The site couldn\'t connect to its database. Check the Firebase settings in config.js.'; }
+if (DB) route();
+</script>
+</body></html>
