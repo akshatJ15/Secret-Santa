@@ -637,27 +637,36 @@ function inviteText(r) {
     ...(g.b ? ['', `Budget: ${g.b}`] : []), ...(g.d ? [`Gift exchange: ${fmtDate(g.d)}`] : [])].join('\n');
 }
 let ejP = null;
-const loadEJ = () => ejP ||= new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js'; s.onload = () => res(window.emailjs); s.onerror = rej; document.head.appendChild(s); });
+const loadEJ = () => ejP ||= new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js'; s.onload = () => res(window.emailjs); s.onerror = () => { ejP = null; rej(new Error('Could not load EmailJS SDK (check network or ad-blocker).')); }; document.head.appendChild(s); });
 async function sendOne(i) {
-  const r = ORG.game.rows[i]; r.st = 'sending'; renderInvites();
+  const r = ORG.game.rows[i], msg = $('#resMsg'); r.st = 'sending'; r.err = ''; renderInvites();
   try {
     const ej = await loadEJ();
-    await ej.send(EJ.serviceId, EJ.templateId, { to_email: r.m, to_name: r.n, event_name: ORG.game.e || 'Secret Santa', code: fmtCode(r.code), link: `${siteUrl()}#code=${r.code}`, message: inviteText(r) }, { publicKey: EJ.publicKey });
-    r.sent = true; r.st = '';
-  } catch (e) { console.warn(e); r.st = 'failed'; }
+    const res = await ej.send(EJ.serviceId, EJ.templateId, { to_email: r.m, to_name: r.n, event_name: ORG.game.e || 'Secret Santa', code: fmtCode(r.code), link: `${siteUrl()}#code=${r.code}`, message: inviteText(r) }, { publicKey: EJ.publicKey });
+    r.sent = true; r.st = ''; r.err = '';
+    msg.className = 'status ok';
+    msg.textContent = `EmailJS sent invite to ${r.m} (${res?.status || 200} ${res?.text || 'OK'}). Check Spam/Promotions if missing.`;
+  } catch (e) {
+    console.warn(e);
+    r.st = 'failed';
+    r.err = [e?.status, e?.text || e?.message || (typeof e === 'string' ? e : '')].filter(Boolean).join(' — ') || 'Request failed (check network, ad-blocker, or EmailJS settings).';
+    msg.className = 'status';
+    msg.textContent = `EmailJS error for ${r.n}: ${r.err}`;
+  }
   saveOrg(); renderInvites();
 }
 function renderInvites() {
   const g = ORG.game;
   $('#resSub').textContent = MAIL ? 'Invites go out by email automatically. You never see anyone\'s code.' : 'Press each button to open a ready-to-send email in your mail app, then hit send.';
-  $('#resNote').textContent = MAIL ? 'If an invite failed, check that person\'s email address and press Send again.'
+  $('#resNote').textContent = MAIL ? 'If an invite failed, check the error shown below that person\'s email or press Resend.'
     : 'Each email contains that person\'s code, so don\'t read it before you send it. If the button doesn\'t open your mail app, use Copy invite and paste it into an email or WhatsApp.';
   $('#invList').innerHTML = g.rows.map((r, i) => {
     const pill = r.st === 'sending' ? '<span class="pill">Sending…</span>' : r.st === 'failed' ? '<span class="pill fail">Failed</span>' : r.sent ? '<span class="pill sent">Sent</span>' : '<span class="pill">Not sent</span>';
+    const errHtml = r.err ? `<small style="color:var(--red);font-weight:700">${esc(r.err)}</small>` : '';
     const mail = `mailto:${encodeURIComponent(r.m)}?subject=${encodeURIComponent((g.e || 'Secret Santa') + ': your invite')}&body=${encodeURIComponent(inviteText(r))}`;
     const btns = MAIL ? `<button class="btn ${r.sent ? 'ghost' : ''}" type="button" data-send="${i}">${r.sent ? 'Resend' : 'Send'}</button>`
       : `<a class="btn" href="${esc(mail)}" data-mailto="${i}">Email invite</a><button class="btn ghost" type="button" data-copy="${i}">Copy invite</button>`;
-    return `<div class="inv"><div><b>${esc(r.n)}</b>${pill}<small>${esc(r.m)}</small></div><div class="row">${btns}</div></div>`;
+    return `<div class="inv"><div><b>${esc(r.n)}</b>${pill}<small>${esc(r.m)}</small>${errHtml}</div><div class="row">${btns}</div></div>`;
   }).join('');
 }
 $('#invList').addEventListener('click', async e => {
