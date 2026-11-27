@@ -866,7 +866,7 @@ async function sendOne(i) {
   const r = ORG.game.rows[i], msg = $('#resMsg'); r.st = 'sending'; r.err = ''; renderInvites();
   try {
     const ej = await loadEJ();
-    const res = await ej.send(EJ.serviceId, EJ.templateId, { to_email: r.m, to_name: r.n, event_name: ORG.game.e || 'Secret Santa', code: fmtCode(r.code), link: `${siteUrl()}#code=${r.code}`, message: inviteText(r) }, { publicKey: EJ.publicKey });
+    const res = await ej.send(EJ.serviceId, EJ.templateId, { to_email: r.m, to_name: r.n, event_name: ORG.game.e || 'our Secret Santa', code: fmtCode(r.code), link: `${siteUrl()}#code=${r.code}`, budget: ORG.game.b || 'Not set', exchange_date: ORG.game.d ? fmtDate(ORG.game.d) : 'To be decided', message: inviteText(r) }, { publicKey: EJ.publicKey });
     r.sent = true; r.st = ''; r.err = '';
     msg.className = 'status ok';
     msg.textContent = `EmailJS sent invite to ${r.m} (${res?.status || 200} ${res?.text || 'OK'}). Check Spam/Promotions if missing.`;
