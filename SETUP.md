@@ -69,11 +69,37 @@ The free plan allows 200 emails a month.
 
 ---
 
-## 4. Run your Secret Santa
+## 4. Organizer sign-in (Firebase Authentication, about 5 minutes)
 
-1. Open `https://YOUR-SITE.netlify.app/#organize`
-2. Fill in the name, budget, date, and all 5 people with their emails (include yourself).
-3. Press **Create invites**, then send each invite.
+Organizers sign in with Google or an emailed link, and their groups are saved to their account,
+so they show up on any phone or laptop. Players never sign in; they just use their codes.
+
+1. In the Firebase console, open **Build → Authentication** and click **Get started**.
+2. **Sign-in method** tab:
+   - Click **Google → Enable**, pick your email as the support email, and **Save**.
+   - Click **Email/Password → Enable**, then also switch on **Email link (passwordless sign-in)**,
+     and **Save**.
+3. **Settings** tab → **Authorized domains → Add domain**, and add your website's address without
+   `https://`, for example `secret-santa-abc.vercel.app`. (Add every address you use, including a
+   custom domain if you have one.)
+4. Open **Firestore Database → Rules**, replace everything with the contents of `firestore.rules`,
+   and click **Publish**. The new rules let each organizer read only their own groups, and only
+   signed-in organizers can create new groups.
+
+The sign-in emails come from `noreply@YOUR-PROJECT.firebaseapp.com`. You can change the sender
+name and wording under **Authentication → Templates**. If one lands in Spam, mark it "Not spam".
+
+Groups you made before sign-in existed move into your account automatically the first time you
+sign in from that same browser.
+
+---
+
+## 5. Run your Secret Santa
+
+1. Open `https://YOUR-SITE/#organize` and sign in.
+2. Press **+ New group**. Fill in the name, budget, date, and everyone with their emails (include yourself).
+3. Press **Create invites**, then send each invite. All your groups are listed on the organizer
+   page; press **Open** on any of them to see who's been sent an invite or to resend one.
 4. Everyone clicks the link in their email (or opens the site and types their code), presses
    **Draw!**, enjoys the Santas, and sees their person.
 5. From then on, each person can:

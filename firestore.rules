@@ -1,21 +1,23 @@
 rules_version = '2';
 
 // Secret Santa database rules.
-// Everything the site stores is scrambled with keys that live only in
+// Everything players store is scrambled with keys that live only in
 // each person's private code, so even someone looking at the raw
 // database can't see names, pairs, wishlists or chats.
-// These rules add a second lock: nobody can list or browse the data,
+// These rules add a second lock: nobody can list or browse player data,
 // only fetch a record whose secret address they already know.
+// Organizers sign in (Google or email link); players never do.
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // One record per invite. Created by the organizer; afterwards only
-    // the "has drawn" flag may change.
+    // One record per invite. Created by a signed-in organizer; afterwards
+    // only the "has drawn" flag may change (players aren't signed in).
     match /people/{id} {
       allow get: if true;
       allow list, delete: if false;
-      allow create: if request.resource.data.keys().hasOnly(['box', 'drawn'])
+      allow create: if request.auth != null
+                    && request.resource.data.keys().hasOnly(['box', 'drawn'])
                     && request.resource.data.box is string
                     && request.resource.data.box.size() < 5000
                     && request.resource.data.drawn == false;
@@ -42,6 +44,17 @@ service cloud.firestore {
                     && request.resource.data.box.size() < 8000
                     && request.resource.data.from in ['s', 'g']
                     && request.resource.data.at is number;
+    }
+
+    // Each organizer's list of groups (names, emails, invite status and
+    // the codes needed to resend invites). Only that organizer, signed in,
+    // can read or change their own list.
+    match /organizers/{uid}/groups/{groupId} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+                            && request.resource.data.id == groupId
+                            && request.resource.data.rows is list
+                            && request.resource.data.rows.size() <= 100;
     }
   }
 }

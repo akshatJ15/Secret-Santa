@@ -64,6 +64,12 @@ input:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(192,2
 .ok{color:#1f8a5b}
 .note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px;margin:14px 0 0}
 .link{background:none;border:0;padding:0;color:var(--red);font:inherit;font-weight:800;cursor:pointer;text-decoration:underline}
+.btn.gbtn{background:#fff;color:#1f1f1f;border:1.5px solid #dadce0}
+.btn.gbtn:hover{background:#f5f7fb;color:#1f1f1f}
+.orline{display:flex;align-items:center;gap:12px;color:var(--mute);font-weight:700;font-size:14px;margin:16px 0}
+.orline::before,.orline::after{content:"";flex:1;height:1px;background:var(--line)}
+.who{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;color:var(--mute);font-size:15px;margin:0 0 14px}
+.who b{color:var(--ink);overflow-wrap:anywhere}
 .inv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
 .inv:first-child{border-top:0}
 .inv b{font-size:18px}.inv small{display:block;color:var(--mute);overflow-wrap:anywhere}
@@ -353,10 +359,27 @@ body{padding-bottom:130px}
 <section id="vOrg" hidden>
   <div class="band"><h1 id="orgH1">Set up your Secret Santa</h1><p id="orgLead">Add everyone, including yourself. Each person gets an email with their own private code.</p></div>
   <main><div class="narrow">
+    <div id="orgAuth" hidden>
+      <div class="card">
+        <h2>Sign in to organize</h2>
+        <p class="sub">Your groups are saved to your account, so you can see and manage them on any phone or laptop. Players don't sign in; they just use the code from their invite.</p>
+        <button class="btn wide gbtn" id="gSignIn" type="button">Continue with Google</button>
+        <div class="orline">or use your email</div>
+        <form id="emailForm">
+          <label for="authEmail">Email address</label>
+          <input id="authEmail" type="email" autocomplete="email" maxlength="120" placeholder="you@example.com">
+          <button class="btn ghost wide" id="emailLinkBtn" type="submit">Email me a sign-in link</button>
+        </form>
+        <p class="status" id="authMsg" role="status"></p>
+        <div class="note">No password needed. With email, we send you a one-time link; open it on the same phone or laptop to sign in.</div>
+      </div>
+    </div>
+    <p class="who" id="orgWho" hidden><span>Signed in as <b id="orgEmail"></b></span><button class="link" id="orgSignOut" type="button">Sign out</button></p>
     <div id="orgList" hidden>
       <div class="card">
         <div class="row" style="justify-content:space-between"><h2>My Secret Santa groups</h2><button class="btn" id="newGroupBtn" type="button">+ New group</button></div>
-        <p class="sub">Saved in this browser. Open a group to see its invites or resend one.</p>
+        <p class="sub" id="groupsSub">Saved in this browser. Open a group to see its invites or resend one.</p>
+        <p class="status" id="listMsg" role="status"></p>
         <div id="groupRows"></div>
       </div>
     </div>
@@ -719,13 +742,14 @@ async function dec(key, s) { try { const [a, b] = String(s).split('.'); const pt
 const newSecret = () => ({ id: hex(rnd(16)), key: b64(rnd(32)) });
 
 /* ---------- database: Firebase when live, this browser in demo mode ---------- */
-let DB;
+let DB, AUTH = null;
 async function initDB() {
   if (LIVE) {
     const V = '10.12.2';
     const app = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
     const fs = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
-    const db = fs.getFirestore(app.initializeApp(FB));
+    const fbApp = app.initializeApp(FB);
+    const db = fs.getFirestore(fbApp);
     const d = p => fs.doc(db, p);
     DB = {
       get: async p => { const s = await fs.getDoc(d(p)); return s.exists() ? s.data() : null; },
@@ -733,8 +757,30 @@ async function initDB() {
       update: (p, v) => fs.updateDoc(d(p), v),
       watch: (p, cb) => fs.onSnapshot(d(p), s => cb(s.exists() ? s.data() : null), e => console.warn(e)),
       add: (c, v) => fs.addDoc(fs.collection(db, c), v),
-      watchCol: (c, cb) => fs.onSnapshot(fs.query(fs.collection(db, c), fs.orderBy('at')), s => cb(s.docs.map(x => ({ id: x.id, ...x.data() }))), e => console.warn(e))
+      watchCol: (c, cb) => fs.onSnapshot(fs.query(fs.collection(db, c), fs.orderBy('at')), s => cb(s.docs.map(x => ({ id: x.id, ...x.data() }))), e => console.warn(e)),
+      list: async c => (await fs.getDocs(fs.collection(db, c))).docs.map(x => ({ ...x.data(), id: x.id })),
+      del: p => fs.deleteDoc(d(p))
     };
+    // Organizer sign-in (players never sign in; they use their codes).
+    try {
+      const au = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+      const auth = au.getAuth(fbApp);
+      let first = true, ready;
+      AUTH = {
+        user: null,
+        ready: new Promise(r => { ready = r; }),
+        google: async () => {
+          const pr = new au.GoogleAuthProvider(); pr.setCustomParameters({ prompt: 'select_account' });
+          try { return await au.signInWithPopup(auth, pr); }
+          catch (e) { if (e?.code === 'auth/popup-blocked' || e?.code === 'auth/operation-not-supported-in-this-environment') return au.signInWithRedirect(auth, pr); throw e; }
+        },
+        sendLink: email => au.sendSignInLinkToEmail(auth, email, { url: location.origin + location.pathname + '?organizer=1', handleCodeInApp: true }),
+        isLink: () => au.isSignInWithEmailLink(auth, location.href),
+        finishLinkAt: (email, href) => au.signInWithEmailLink(auth, email, href),
+        signOut: () => au.signOut(auth)
+      };
+      au.onAuthStateChanged(auth, u => { AUTH.user = u; if (first) { first = false; ready(); } else onAuthChange(); });
+    } catch (e) { console.error('Organizer sign-in could not load', e); AUTH = null; }
   } else {
     $('#demoBar').hidden = false;
     const K = p => 'ssdemo:' + p, subs = new Map();
@@ -747,7 +793,9 @@ async function initDB() {
       update: async (p, v) => { const o = ls.get(K(p)); if (!o) throw new Error('missing'); ls.set(K(p), { ...o, ...v }); fire(K(p)); },
       watch: (p, cb) => on(K(p), () => cb(ls.get(K(p)))),
       add: async (c, v) => { const arr = ls.get(K(c)) || []; arr.push({ id: hex(rnd(8)), ...v }); ls.set(K(c), arr); fire(K(c)); },
-      watchCol: (c, cb) => on(K(c), () => cb((ls.get(K(c)) || []).slice().sort((a, b) => a.at - b.at)))
+      watchCol: (c, cb) => on(K(c), () => cb((ls.get(K(c)) || []).slice().sort((a, b) => a.at - b.at))),
+      list: async c => { const pre = K(c) + '/'; let keys = []; try { keys = Object.keys(localStorage); } catch (e) {} return keys.filter(k => k.startsWith(pre) && !k.slice(pre.length).includes('/')).map(k => ({ ...ls.get(k), id: k.slice(pre.length) })); },
+      del: async p => { ls.del(K(p)); fire(K(p)); }
     };
   }
 }
@@ -801,24 +849,126 @@ function loadOrgs() {
 const ORGS = loadOrgs();
 let ORG = { ...ORGS.draft, game: ORGS.groups.find(g => g.id === ORGS.active) || ORGS.groups[0] || null };
 let orgView = 'list';
-const saveOrg = () => { ORGS.draft = { e: ORG.e, b: ORG.b, d: ORG.d, t: ORG.t, people: ORG.people }; ORGS.active = ORG.game ? ORG.game.id : null; ls.set(OKEY, ORGS); };
+/* Live site: groups are saved to the signed-in organizer's account (organizers/<uid>/groups).
+   This browser keeps only the unfinished form, plus any groups made before sign-in existed until they're moved into the account.
+   Demo mode (no Firebase): everything stays in this browser, as before. */
+let localPending = ORGS.groups.slice(), cloudLoaded = false, sendingNow = 0;
+const saveOrg = () => {
+  ORGS.draft = { e: ORG.e, b: ORG.b, d: ORG.d, t: ORG.t, people: ORG.people }; ORGS.active = ORG.game ? ORG.game.id : null;
+  ls.set(OKEY, LIVE ? { ...ORGS, groups: localPending } : ORGS);
+};
+const signedIn = () => !!(AUTH && AUTH.user);
+const groupsPath = () => `organizers/${AUTH.user.uid}/groups`;
+const plain = g => JSON.parse(JSON.stringify(g));
+async function persistGroup(g) {
+  saveOrg();
+  if (!LIVE || !signedIn()) return true;
+  try { await DB.set(`${groupsPath()}/${g.id}`, plain(g)); return true; }
+  catch (e) { console.warn(e); const m = $('#resMsg'); m.className = 'status'; m.textContent = 'Couldn\'t save this group to your account. Check your connection; your invites still work.'; return false; }
+}
+async function loadCloudGroups() {
+  if (localPending.length) {
+    for (const g of localPending) await DB.set(`${groupsPath()}/${g.id}`, plain(g));
+    localPending = [];
+  }
+  const list = (await DB.list(groupsPath())).filter(g => g && g.id && Array.isArray(g.rows)).sort((a, b) => (b.at || 0) - (a.at || 0));
+  ORGS.groups = list; ORG.game = list.find(g => g.id === ORGS.active) || list[0] || null;
+  cloudLoaded = true; saveOrg();
+}
+function cloudLoadFailed(e) {
+  console.warn(e);
+  const denied = /permission|insufficient/i.test(String(e?.code || e?.message || ''));
+  $('#groupRows').innerHTML = '';
+  $('#listMsg').textContent = denied ? 'Your groups couldn\'t be loaded because the database rules haven\'t been updated yet. Paste the new rules from firestore.rules into Firebase (see SETUP.md).'
+    : 'Couldn\'t load your groups. Check your internet connection, then reload the page.';
+}
+async function onAuthChange() {
+  cloudLoaded = false;
+  if (AUTH.user) {
+    if (location.hash === '#organize') showOrg('list');
+  } else {
+    ORGS.groups = []; ORG.game = null; saveOrg();
+    if (location.hash === '#organize') showOrgAuth();
+  }
+}
+let linkFinishing = false, linkHref = null;
+function showOrgAuth(finishing) {
+  linkFinishing = !!finishing;
+  show('vOrg'); ['#orgList', '#orgForm', '#orgRes', '#orgWho'].forEach(id => $(id).hidden = true); $('#orgAuth').hidden = false;
+  setOrgBand(finishing ? 'Almost signed in' : 'Organizer sign-in', finishing ? 'Confirm your email address to finish signing in.' : 'Sign in to create Secret Santa groups and keep track of them on any device.');
+  if (!$('#authEmail').value) $('#authEmail').value = ls.get('ss-auth-email') || '';
+  $('#emailLinkBtn').textContent = finishing ? 'Finish signing in' : 'Email me a sign-in link';
+}
+const authMsg = (t, ok) => { const m = $('#authMsg'); m.className = 'status' + (ok ? ' ok' : ''); m.textContent = t; };
+function authError(e) {
+  const c = e?.code || '';
+  if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return 'The Google window was closed before signing in. Try again.';
+  if (c === 'auth/unauthorized-domain') return `This website isn't on Firebase's allowed list yet. In Firebase → Authentication → Settings → Authorized domains, add ${location.hostname}.`;
+  if (c === 'auth/operation-not-allowed') return 'This sign-in option isn\'t switched on yet. In Firebase → Authentication → Sign-in method, enable it (see SETUP.md).';
+  if (c === 'auth/invalid-action-code' || c === 'auth/expired-action-code') return 'That sign-in link has expired or was already used. Send yourself a new one.';
+  if (c === 'auth/invalid-email') return 'That email doesn\'t match the one the link was sent to.';
+  if (c === 'auth/network-request-failed') return 'No connection. Check your internet and try again.';
+  if (c === 'auth/too-many-requests' || c === 'auth/quota-exceeded') return 'Too many attempts. Wait a few minutes and try again.';
+  return 'Sign-in didn\'t work' + (c ? ` (${c})` : '') + '. Try again.';
+}
+$('#gSignIn').addEventListener('click', async () => {
+  authMsg(''); try { await AUTH.google(); } catch (e) { console.warn(e); authMsg(authError(e)); }
+});
+$('#emailForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = clean($('#authEmail').value).toLowerCase(), btn = $('#emailLinkBtn');
+  if (!okEmail(email)) return authMsg('Enter a valid email address.');
+  btn.disabled = true; authMsg('');
+  try {
+    if (linkFinishing) { await AUTH.finishLinkAt(email, linkHref); ls.del('ss-auth-email'); linkFinishing = false; linkHref = null; }
+    else { await AUTH.sendLink(email); ls.set('ss-auth-email', email); authMsg(`Sign-in link sent to ${email}. Open it on this device. If it isn't in your inbox within a minute, check Spam.`, true); }
+  } catch (err) { console.warn(err); authMsg(authError(err)); }
+  finally { btn.disabled = false; }
+});
+$('#orgSignOut').addEventListener('click', () => AUTH && AUTH.signOut());
 const groupMeta = g => [`${g.rows.length} people`, g.d ? fmtDate(g.d) + (g.t ? ' at ' + fmtClock(g.t) : '') : '', g.b ? 'Budget ' + g.b : ''].filter(Boolean).join(' · ');
 const setOrgBand = (h, p) => { $('#orgH1').textContent = h; $('#orgLead').textContent = p; };
 const okEmail = m => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m);
 
 function showOrg(view) {
   if (view) orgView = view;
+  if (LIVE && !AUTH) { show('vOrg'); ['#orgList', '#orgForm', '#orgRes'].forEach(id => $(id).hidden = true); $('#orgAuth').hidden = false; $('#gSignIn').disabled = $('#emailLinkBtn').disabled = true; return authMsg('Organizer sign-in couldn\'t load. Check your connection or ad-blocker, then reload.'); }
+  if (LIVE && !AUTH.user) return showOrgAuth();
+  $('#orgAuth').hidden = true;
+  const who = signedIn() ? (AUTH.user.email || AUTH.user.displayName || 'your account') : '';
+  $('#orgWho').hidden = !who; $('#orgEmail').textContent = who;
+  if (LIVE && !cloudLoaded) {
+    show('vOrg'); ['#orgForm', '#orgRes'].forEach(id => $(id).hidden = true); $('#orgList').hidden = false;
+    setOrgBand('Organizer', 'Loading your groups…'); $('#listMsg').textContent = ''; $('#groupRows').innerHTML = '<p class="empty">Loading your groups…</p>';
+    const want = orgView;
+    loadCloudGroups().then(() => { if (!$('#vOrg').hidden) showOrg(want); }).catch(cloudLoadFailed);
+    return;
+  }
   if (orgView === 'group' && !ORG.game) orgView = 'list';
   if (orgView === 'list' && !ORGS.groups.length) orgView = 'form';
   show('vOrg');
   $('#orgList').hidden = orgView !== 'list'; $('#orgForm').hidden = orgView !== 'form'; $('#orgRes').hidden = orgView !== 'group';
   $('#backToGroups').hidden = !ORGS.groups.length;
-  if (orgView === 'list') { setOrgBand('Organizer', 'Every Secret Santa you\'ve set up from this browser.'); return renderGroupList(); }
+  if (orgView === 'list') {
+    $('#listMsg').textContent = '';
+    $('#groupsSub').textContent = who ? 'Saved to your account. Sign in on any phone or laptop to see them.' : 'Saved in this browser. Open a group to see its invites or resend one.';
+    setOrgBand('Organizer', who ? 'Every Secret Santa you\'ve set up.' : 'Every Secret Santa you\'ve set up from this browser.');
+    renderGroupList();
+    // Pick up groups added or removed on your other devices.
+    if (LIVE && !sendingNow) DB.list(groupsPath()).then(list => {
+      if (sendingNow || orgView !== 'list' || $('#vOrg').hidden) return;
+      ORGS.groups = list.filter(g => g && g.id && Array.isArray(g.rows)).sort((a, b) => (b.at || 0) - (a.at || 0));
+      if (!ORGS.groups.includes(ORG.game)) ORG.game = ORGS.groups.find(g => g.id === ORGS.active) || ORGS.groups[0] || null;
+      renderGroupList();
+    }).catch(e => console.warn(e));
+    return;
+  }
   if (orgView === 'group') { setOrgBand(ORG.game.e || 'Secret Santa', groupMeta(ORG.game)); $('#resMsg').textContent = ''; return renderInvites(); }
   setOrgBand('Set up a Secret Santa', 'Add everyone, including yourself. Each person gets an email with their own private code.');
   const today = localYMD();
   $('#fD').min = today;
   if (ORG.d && ORG.d < today) { ORG.d = ''; ORG.t = ''; saveOrg(); }
+  if (!Array.isArray(ORG.people) || !ORG.people.length) ORG.people = blankPeople();
   $('#fE').value = ORG.e; $('#fB').value = ORG.b; $('#fD').value = ORG.d; $('#fT').value = ORG.t || '';
   $('#peopleSub').textContent = MAIL ? 'Names and email addresses. Invites are emailed automatically.' : 'Names and email addresses. You\'ll send each invite from your own email.';
   renderPeople();
@@ -877,7 +1027,7 @@ $('#createBtn').addEventListener('click', async () => {
     }
     const grp = { id: hex(rnd(6)), ...info, at: sownAt, rows: ppl.map((p, i) => ({ n: p.n, m: p.m, code: codes[i], sent: false, st: '' })) };
     ORGS.groups.unshift(grp); ORG.game = grp; Object.assign(ORG, blankDraft());
-    saveOrg(); showOrg('group');
+    showOrg('group'); await persistGroup(grp);
     snowmanSay("Invites sealed & Christmas tree seed sown! Watch it grow before the reveal.", 4.2);
     if (MAIL) for (let i = 0; i < n; i++) await sendOne(i, grp);
   } catch (e) {
@@ -895,7 +1045,7 @@ let ejP = null;
 const loadEJ = () => ejP ||= new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js'; s.onload = () => res(window.emailjs); s.onerror = () => { ejP = null; rej(new Error('Could not load EmailJS SDK (check network or ad-blocker).')); }; document.head.appendChild(s); });
 async function sendOne(i, g = ORG.game) {
   const r = g.rows[i], msg = $('#resMsg'), viewing = () => g === ORG.game && orgView === 'group';
-  r.st = 'sending'; r.err = ''; if (viewing()) renderInvites();
+  r.st = 'sending'; r.err = ''; if (viewing()) renderInvites(); sendingNow++;
   try {
     const ej = await loadEJ();
     const res = await ej.send(EJ.serviceId, EJ.templateId, { to_email: r.m, to_name: r.n, event_name: g.e || 'our Secret Santa', code: fmtCode(r.code), link: `${siteUrl()}#code=${r.code}`, budget: g.b || 'Not set', exchange_date: g.d ? fmtDate(g.d) : 'To be decided', message: inviteText(r, g) }, { publicKey: EJ.publicKey });
@@ -907,7 +1057,7 @@ async function sendOne(i, g = ORG.game) {
     r.err = [e?.status, e?.text || e?.message || (typeof e === 'string' ? e : '')].filter(Boolean).join(' — ') || 'Request failed (check network, ad-blocker, or EmailJS settings).';
     if (viewing()) { msg.className = 'status'; msg.textContent = `EmailJS error for ${r.n}: ${r.err}`; }
   }
-  saveOrg();
+  sendingNow--; await persistGroup(g);
   if (viewing()) renderInvites(); else if (orgView === 'list' && !$('#vOrg').hidden) renderGroupList();
 }
 function renderGroupList() {
@@ -948,15 +1098,17 @@ $('#invList').addEventListener('click', async e => {
   const r = ORG.game.rows[i];
   if (c) { try { await navigator.clipboard.writeText(inviteText(r)); $('#resMsg').textContent = `${r.n}'s invite is copied. Paste it into an email or chat to them.`; } catch (err) { $('#resMsg').textContent = 'Copying isn\'t allowed here. Use Email invite instead.'; } }
   else $('#resMsg').textContent = `Opening an email to ${r.n}…`;
-  r.sent = true; saveOrg(); setTimeout(renderInvites, 400);
+  r.sent = true; persistGroup(ORG.game); setTimeout(renderInvites, 400);
 });
 let resetArmed = false;
 $('#resetBtn').addEventListener('click', e => {
   const label = 'Remove from my list';
   if (!resetArmed) { resetArmed = true; e.target.textContent = 'Tap again to remove (friends\' links keep working)'; setTimeout(() => { resetArmed = false; e.target.textContent = label; }, 4000); return; }
   resetArmed = false; e.target.textContent = label;
-  ORGS.groups = ORGS.groups.filter(g => g !== ORG.game); ORG.game = ORGS.groups[0] || null;
+  const gone = ORG.game;
+  ORGS.groups = ORGS.groups.filter(g => g !== gone); ORG.game = ORGS.groups[0] || null;
   saveOrg(); showOrg('list');
+  if (LIVE && signedIn() && gone) DB.del(`${groupsPath()}/${gone.id}`).catch(err => { console.warn(err); $('#listMsg').textContent = 'Couldn\'t remove it from your account. Check your connection and try again.'; });
 });
 
 /* ---------- login ---------- */
@@ -1875,6 +2027,15 @@ musicUI(); startMusic();
 
 /* ---------- routing ---------- */
 async function route() {
+  if (AUTH && new URLSearchParams(location.search).has('organizer') && AUTH.isLink()) {
+    const email = ls.get('ss-auth-email');
+    const href = location.href;
+    history.replaceState(null, '', location.pathname + '#organize');
+    if (!email) { showOrgAuth(true); authMsg('You opened the link on a different device or browser. Type the email you used, to finish signing in.'); linkHref = href; return; }
+    try { await AUTH.finishLinkAt(email, href); ls.del('ss-auth-email'); }
+    catch (e) { console.warn(e); showOrgAuth(); authMsg(authError(e)); }
+    return;
+  }
   const h = location.hash.slice(1);
   if (h.startsWith('code=')) {
     const c = normCode(decodeURIComponent(h.slice(5))).slice(0, 12);
@@ -1891,6 +2052,6 @@ async function route() {
 addEventListener('hashchange', route);
 try { await initDB(); }
 catch (e) { console.error(e); show('vLogin'); $('#loginMsg').textContent = 'The site couldn\'t connect to its database. Check the Firebase settings in config.js.'; }
-if (DB) route();
+if (DB) { if (AUTH) await AUTH.ready; route(); }
 </script>
 </body></html>
