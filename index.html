@@ -314,7 +314,7 @@ body{padding-bottom:130px}
       <button class="btn wide" id="loginBtn" type="submit">Open my Secret Santa</button>
       <p class="status" id="loginMsg" role="status"></p>
     </form>
-    <p class="foot">Organizing this year? <a href="#organize" class="link">Set up a Secret Santa</a><span id="previewSep"> · </span><button class="link" id="previewTreeBtn" type="button">Preview everything</button></p>
+    <p class="foot">Organizing? <a href="#organize" class="link">Set up or manage your groups</a><span id="previewSep"> · </span><button class="link" id="previewTreeBtn" type="button">Preview everything</button></p>
     <p class="foot" id="loginTreeNote" style="margin-top:8px" hidden></p>
     <div class="card" id="previewPanel" hidden>
       <div class="row" style="justify-content:space-between;margin-bottom:6px">
@@ -351,9 +351,17 @@ body{padding-bottom:130px}
 
 <!-- ORGANIZER -->
 <section id="vOrg" hidden>
-  <div class="band"><h1>Set up your Secret Santa</h1><p>Add everyone, including yourself. Each person gets an email with their own private code.</p></div>
+  <div class="band"><h1 id="orgH1">Set up your Secret Santa</h1><p id="orgLead">Add everyone, including yourself. Each person gets an email with their own private code.</p></div>
   <main><div class="narrow">
+    <div id="orgList" hidden>
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><h2>My Secret Santa groups</h2><button class="btn" id="newGroupBtn" type="button">+ New group</button></div>
+        <p class="sub">Saved in this browser. Open a group to see its invites or resend one.</p>
+        <div id="groupRows"></div>
+      </div>
+    </div>
     <div id="orgForm">
+      <p style="margin:0 0 14px"><button class="link" id="backToGroups" type="button" hidden>← All my groups</button></p>
       <div class="card">
         <h2>The exchange</h2>
         <p class="sub">Shown to everyone after they log in. Today (even an hour from now) or any future date works.</p>
@@ -375,6 +383,7 @@ body{padding-bottom:130px}
       </div>
     </div>
     <div id="orgRes" hidden>
+      <p style="margin:0 0 14px"><button class="link" id="allGroupsBtn" type="button">← All my groups</button></p>
       <div class="card">
         <h2>Send the invites</h2>
         <p class="sub" id="resSub"></p>
@@ -390,7 +399,7 @@ body{padding-bottom:130px}
             <p class="sub">Use the code in your own invite email to log in and draw, just like everyone else.</p>
           </div>
         </div>
-        <div class="row"><a class="btn" href="#">Go to login</a><button class="btn ghost" id="resetBtn" type="button">Start a new Secret Santa</button></div>
+        <div class="row"><a class="btn" href="#">Go to login</a><button class="btn ghost" id="newFromGroup" type="button">+ New group</button><button class="btn ghost" id="resetBtn" type="button">Remove from my list</button></div>
       </div>
       <p class="foot" id="orgTreeNote"></p>
     </div>
@@ -777,14 +786,36 @@ const show = id => { VIEWS.forEach(v => $('#' + v).hidden = v !== id); scrollTo(
 let snowmanSay = () => {}, syncTree = () => {};
 
 /* ---------- organizer ---------- */
-let ORG = ls.get('ss-org') || { e: '', b: '', d: '', t: '', people: Array.from({ length: 5 }, () => ({ n: '', m: '' })), game: null };
-const saveOrg = () => ls.set('ss-org', ORG);
+/* Every group organized from this browser. A save from the older one-group version ('ss-org') is carried over once. */
+const OKEY = 'ss-orgs';
+const blankPeople = () => Array.from({ length: 5 }, () => ({ n: '', m: '' }));
+const blankDraft = () => ({ e: '', b: '', d: '', t: '', people: blankPeople() });
+function loadOrgs() {
+  const o = ls.get(OKEY);
+  if (o && Array.isArray(o.groups)) { o.groups = o.groups.filter(g => g && g.id && Array.isArray(g.rows)); o.draft ||= blankDraft(); return o; }
+  const old = ls.get('ss-org') || {};
+  const fresh = { groups: [], active: null, draft: { e: old.e || '', b: old.b || '', d: old.d || '', t: old.t || '', people: Array.isArray(old.people) && old.people.length ? old.people : blankPeople() } };
+  if (old.game && Array.isArray(old.game.rows)) { const g = { id: hex(rnd(6)), ...old.game }; fresh.groups.push(g); fresh.active = g.id; fresh.draft = blankDraft(); }
+  ls.set(OKEY, fresh); return fresh;
+}
+const ORGS = loadOrgs();
+let ORG = { ...ORGS.draft, game: ORGS.groups.find(g => g.id === ORGS.active) || ORGS.groups[0] || null };
+let orgView = 'list';
+const saveOrg = () => { ORGS.draft = { e: ORG.e, b: ORG.b, d: ORG.d, t: ORG.t, people: ORG.people }; ORGS.active = ORG.game ? ORG.game.id : null; ls.set(OKEY, ORGS); };
+const groupMeta = g => [`${g.rows.length} people`, g.d ? fmtDate(g.d) + (g.t ? ' at ' + fmtClock(g.t) : '') : '', g.b ? 'Budget ' + g.b : ''].filter(Boolean).join(' · ');
+const setOrgBand = (h, p) => { $('#orgH1').textContent = h; $('#orgLead').textContent = p; };
 const okEmail = m => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m);
 
-function showOrg() {
+function showOrg(view) {
+  if (view) orgView = view;
+  if (orgView === 'group' && !ORG.game) orgView = 'list';
+  if (orgView === 'list' && !ORGS.groups.length) orgView = 'form';
   show('vOrg');
-  $('#orgForm').hidden = !!ORG.game; $('#orgRes').hidden = !ORG.game;
-  if (ORG.game) return renderInvites();
+  $('#orgList').hidden = orgView !== 'list'; $('#orgForm').hidden = orgView !== 'form'; $('#orgRes').hidden = orgView !== 'group';
+  $('#backToGroups').hidden = !ORGS.groups.length;
+  if (orgView === 'list') { setOrgBand('Organizer', 'Every Secret Santa you\'ve set up from this browser.'); return renderGroupList(); }
+  if (orgView === 'group') { setOrgBand(ORG.game.e || 'Secret Santa', groupMeta(ORG.game)); $('#resMsg').textContent = ''; return renderInvites(); }
+  setOrgBand('Set up a Secret Santa', 'Add everyone, including yourself. Each person gets an email with their own private code.');
   const today = localYMD();
   $('#fD').min = today;
   if (ORG.d && ORG.d < today) { ORG.d = ''; ORG.t = ''; saveOrg(); }
@@ -844,17 +875,17 @@ $('#createBtn').addEventListener('click', async () => {
       const prof = { v: 1, ...info, at: sownAt, me: ppl[i].n, wl: wl[i], giftee: { name: ppl[g].n, wl: wl[g], th: th[g] }, santaTh: th[i] };
       await DB.set('people/' + await codeId(codes[i]), { box: await enc(await codeKey(codes[i]), prof), drawn: false });
     }
-    ORG.game = { ...info, at: sownAt, rows: ppl.map((p, i) => ({ n: p.n, m: p.m, code: codes[i], sent: false, st: '' })) };
-    saveOrg(); showOrg();
+    const grp = { id: hex(rnd(6)), ...info, at: sownAt, rows: ppl.map((p, i) => ({ n: p.n, m: p.m, code: codes[i], sent: false, st: '' })) };
+    ORGS.groups.unshift(grp); ORG.game = grp; Object.assign(ORG, blankDraft());
+    saveOrg(); showOrg('group');
     snowmanSay("Invites sealed & Christmas tree seed sown! Watch it grow before the reveal.", 4.2);
-    if (MAIL) for (let i = 0; i < n; i++) await sendOne(i);
+    if (MAIL) for (let i = 0; i < n; i++) await sendOne(i, grp);
   } catch (e) {
     console.error(e); msg.textContent = 'Couldn\'t save the invites. Check your internet connection and Firebase settings, then try again.';
   } finally { btn.disabled = false; btn.textContent = 'Create invites'; }
 });
 
-function inviteText(r) {
-  const g = ORG.game;
+function inviteText(r, g = ORG.game) {
   return [`Ho ho ho, ${r.n}!`, '', `You're invited to ${g.e || 'our Secret Santa'}.`, '',
     `Your private code: ${fmtCode(r.code)}`, '', `Open this link, then press Draw to find out who you're buying for:`, `${siteUrl()}#code=${r.code}`, '',
     'Keep your code to yourself. It\'s your login for your wishlist and chats.',
@@ -862,23 +893,40 @@ function inviteText(r) {
 }
 let ejP = null;
 const loadEJ = () => ejP ||= new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js'; s.onload = () => res(window.emailjs); s.onerror = () => { ejP = null; rej(new Error('Could not load EmailJS SDK (check network or ad-blocker).')); }; document.head.appendChild(s); });
-async function sendOne(i) {
-  const r = ORG.game.rows[i], msg = $('#resMsg'); r.st = 'sending'; r.err = ''; renderInvites();
+async function sendOne(i, g = ORG.game) {
+  const r = g.rows[i], msg = $('#resMsg'), viewing = () => g === ORG.game && orgView === 'group';
+  r.st = 'sending'; r.err = ''; if (viewing()) renderInvites();
   try {
     const ej = await loadEJ();
-    const res = await ej.send(EJ.serviceId, EJ.templateId, { to_email: r.m, to_name: r.n, event_name: ORG.game.e || 'our Secret Santa', code: fmtCode(r.code), link: `${siteUrl()}#code=${r.code}`, budget: ORG.game.b || 'Not set', exchange_date: ORG.game.d ? fmtDate(ORG.game.d) : 'To be decided', message: inviteText(r) }, { publicKey: EJ.publicKey });
+    const res = await ej.send(EJ.serviceId, EJ.templateId, { to_email: r.m, to_name: r.n, event_name: g.e || 'our Secret Santa', code: fmtCode(r.code), link: `${siteUrl()}#code=${r.code}`, budget: g.b || 'Not set', exchange_date: g.d ? fmtDate(g.d) : 'To be decided', message: inviteText(r, g) }, { publicKey: EJ.publicKey });
     r.sent = true; r.st = ''; r.err = '';
-    msg.className = 'status ok';
-    msg.textContent = `EmailJS sent invite to ${r.m} (${res?.status || 200} ${res?.text || 'OK'}). Check Spam/Promotions if missing.`;
+    if (viewing()) { msg.className = 'status ok'; msg.textContent = `EmailJS sent invite to ${r.m} (${res?.status || 200} ${res?.text || 'OK'}). Check Spam/Promotions if missing.`; }
   } catch (e) {
     console.warn(e);
     r.st = 'failed';
     r.err = [e?.status, e?.text || e?.message || (typeof e === 'string' ? e : '')].filter(Boolean).join(' — ') || 'Request failed (check network, ad-blocker, or EmailJS settings).';
-    msg.className = 'status';
-    msg.textContent = `EmailJS error for ${r.n}: ${r.err}`;
+    if (viewing()) { msg.className = 'status'; msg.textContent = `EmailJS error for ${r.n}: ${r.err}`; }
   }
-  saveOrg(); renderInvites();
+  saveOrg();
+  if (viewing()) renderInvites(); else if (orgView === 'list' && !$('#vOrg').hidden) renderGroupList();
 }
+function renderGroupList() {
+  $('#groupRows').innerHTML = ORGS.groups.map(g => {
+    const n = g.rows.length, sent = g.rows.filter(r => r.sent).length;
+    const pill = g.rows.some(r => r.st === 'failed') ? '<span class="pill fail">Some failed</span>'
+      : g.rows.some(r => r.st === 'sending') ? '<span class="pill">Sending…</span>'
+      : `<span class="pill${sent === n ? ' sent' : ''}">${sent}/${n} sent</span>`;
+    return `<div class="inv"><div><b>${esc(g.e || 'Secret Santa')}</b>${pill}<small>${esc(groupMeta(g))}</small></div><div class="row"><button class="btn" type="button" data-open="${esc(g.id)}">Open</button></div></div>`;
+  }).join('');
+}
+$('#groupRows').addEventListener('click', e => {
+  const b = e.target.closest('[data-open]'); if (!b) return;
+  ORG.game = ORGS.groups.find(g => g.id === b.dataset.open) || null; saveOrg(); showOrg('group');
+});
+$('#newGroupBtn').addEventListener('click', () => showOrg('form'));
+$('#newFromGroup').addEventListener('click', () => showOrg('form'));
+$('#backToGroups').addEventListener('click', () => showOrg('list'));
+$('#allGroupsBtn').addEventListener('click', () => showOrg('list'));
 function renderInvites() {
   const g = ORG.game;
   $('#resSub').textContent = MAIL ? 'Invites go out by email automatically. You never see anyone\'s code.' : 'Press each button to open a ready-to-send email in your mail app, then hit send.';
@@ -904,8 +952,11 @@ $('#invList').addEventListener('click', async e => {
 });
 let resetArmed = false;
 $('#resetBtn').addEventListener('click', e => {
-  if (!resetArmed) { resetArmed = true; e.target.textContent = 'Tap again: old invites stop mattering'; setTimeout(() => { resetArmed = false; e.target.textContent = 'Start a new Secret Santa'; }, 4000); return; }
-  ORG.game = null; saveOrg(); resetArmed = false; e.target.textContent = 'Start a new Secret Santa'; showOrg();
+  const label = 'Remove from my list';
+  if (!resetArmed) { resetArmed = true; e.target.textContent = 'Tap again to remove (friends\' links keep working)'; setTimeout(() => { resetArmed = false; e.target.textContent = label; }, 4000); return; }
+  resetArmed = false; e.target.textContent = label;
+  ORGS.groups = ORGS.groups.filter(g => g !== ORG.game); ORG.game = ORGS.groups[0] || null;
+  saveOrg(); showOrg('list');
 });
 
 /* ---------- login ---------- */
@@ -1012,12 +1063,12 @@ async function mountChat(box, th, myRole, theirLabel, myLabel) {
       : '<div class="emptyRow"><svg class="emptySvg" aria-hidden="true"><use href="#miniSnowman"/></svg><p class="empty">No messages yet. Say hi!</p></div>';
     list.scrollTop = list.scrollHeight;
   }));
-  form.addEventListener('submit', async e => {
+  form.onsubmit = async e => {
     e.preventDefault(); const t = input.value.trim().slice(0, 1000); if (!t) return;
     input.value = ''; st.textContent = '';
     try { await DB.add('threads/' + th.id + '/msgs', { box: await enc(k, { text: t }), from: myRole, at: Date.now() }); }
     catch (err) { console.warn(err); input.value = t; st.textContent = 'Message not sent. Check your connection and try again.'; }
-  });
+  };
 }
 
 /* ---------- the draw show ---------- */
@@ -1830,7 +1881,7 @@ async function route() {
     history.replaceState(null, '', location.pathname + location.search);
     $('#codeIn').value = fmtCode(c); return login(c);
   }
-  if (h === 'organize') return showOrg();
+  if (h === 'organize') return showOrg('list');
   if (new URLSearchParams(location.search).has('preview')) return show('vLogin');
   if (ME) return ME.drawn ? showDash() : showDrawView();
   const saved = ls.get('ss-code');
