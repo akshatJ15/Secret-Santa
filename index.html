@@ -45,6 +45,7 @@ input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--f
 input:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(192,23,47,.18)}
 .codeIn{font:800 24px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-align:center;text-transform:uppercase;min-height:60px}
 .grid3{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .prow{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1.3fr) 44px;gap:8px;align-items:center;margin-bottom:8px}
 .num{font-weight:800;color:var(--mute);text-align:center}
 .btn{font:inherit;font-weight:800;font-size:16px;min-height:46px;padding:10px 18px;border-radius:12px;border:0;cursor:pointer;background:var(--red);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap}
@@ -186,9 +187,54 @@ body{padding-bottom:130px}
 #plowTruck .plow-beacon{animation:beacon .45s ease-in-out infinite alternate}
 @keyframes beacon{from{opacity:.45}to{opacity:1}}
 
+/* ---------- growing Christmas tree, Santa flyover & elves ---------- */
+#treeWrap{position:fixed;right:130px;bottom:0;width:112px;z-index:33;pointer-events:auto;cursor:pointer;transform-origin:bottom center;transition:transform .25s ease}
+#treeWrap:hover{transform:scale(1.05)}
+#treeWrap svg.tree-svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 6px 12px rgba(10,30,20,.18))}
+#treeWrap .t-part{transition:opacity .6s ease,transform .7s cubic-bezier(.3,1.5,.5,1);transform-box:fill-box;transform-origin:bottom center}
+#treeWrap .t-sprout,#treeWrap .t-s1,#treeWrap .t-s2,#treeWrap .t-s3,#treeWrap .t-decor{opacity:0;transform:scale(.6)}
+#treeWrap[data-stage="0"] .t-sprout{opacity:1;transform:scale(1)}
+#treeWrap[data-stage="1"] .t-s1,#treeWrap[data-stage="2"] .t-s1,#treeWrap[data-stage="3"] .t-s1,#treeWrap[data-stage="4"] .t-s1{opacity:1;transform:scale(1)}
+#treeWrap[data-stage="2"] .t-s2,#treeWrap[data-stage="3"] .t-s2,#treeWrap[data-stage="4"] .t-s2{opacity:1;transform:scale(1)}
+#treeWrap[data-stage="3"] .t-s3,#treeWrap[data-stage="4"] .t-s3{opacity:1;transform:scale(1)}
+#treeWrap[data-stage="4"] .t-decor{opacity:1;transform:scale(1)}
+#treeWrap .t-snow{opacity:var(--tree-snow,0);transition:opacity .45s ease}
+#treeWrap[data-stage="4"] .t-snow{opacity:0}
+#treeWrap .t-light-a{animation:twinkle 1.6s ease-in-out infinite alternate}
+#treeWrap .t-light-b{animation:twinkle 1.6s ease-in-out -.8s infinite alternate}
+@keyframes twinkle{from{opacity:.35;transform:scale(.85)}to{opacity:1;transform:scale(1.15)}}
+#treeWrap .t-star{transform-box:fill-box;transform-origin:center;animation:starGlow 2.4s ease-in-out infinite alternate}
+@keyframes starGlow{from{transform:scale(.94) rotate(-3deg);filter:drop-shadow(0 0 3px rgba(240,180,67,.5))}to{transform:scale(1.08) rotate(3deg);filter:drop-shadow(0 0 10px rgba(240,180,67,.95))}}
+#treeWrap.shake svg.tree-svg{animation:treeShake .55s ease-in-out}
+@keyframes treeShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}55%{transform:rotate(4deg)}80%{transform:rotate(-2deg)}}
+#treeHint{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%) translateY(6px);background:var(--card);color:var(--red);border:1.5px solid var(--gold);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 6px 14px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease}
+#treeHint.on,#treeWrap[data-stage="4"]:hover #treeHint,#treeWrap[data-stage="4"]:focus-visible #treeHint{opacity:1;transform:translateX(-50%) translateY(0)}
+#treeGifts{position:absolute;left:50%;bottom:0;width:136px;height:44px;transform:translateX(-50%);pointer-events:auto;cursor:pointer;z-index:2}
+.t-gift{position:absolute;bottom:1px;width:24px;height:22px;transform-origin:bottom center;animation:giftLand .45s cubic-bezier(.25,1.5,.5,1) forwards;filter:drop-shadow(0 3px 4px rgba(0,0,0,.22))}
+.t-gift svg{width:100%;height:100%;display:block}
+.t-gift.packing{animation:giftPack .35s ease-in forwards}
+@keyframes giftLand{0%{opacity:0;transform:translateY(-22px) scale(.65)}70%{opacity:1;transform:translateY(2px) scale(1.08,.92)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes giftPack{to{opacity:0;transform:translate(16px,-18px) scale(.2) rotate(18deg)}}
+#flySleigh{position:fixed;top:0;left:0;width:290px;z-index:39;pointer-events:none;will-change:transform}
+#flySleigh svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 8px 14px rgba(10,18,40,.3))}
+#dropGift{position:fixed;top:0;left:0;width:26px;height:24px;z-index:38;pointer-events:none;will-change:transform;filter:drop-shadow(0 5px 8px rgba(0,0,0,.28))}
+#dropGift svg{width:100%;height:100%;display:block}
+#elfCrew{position:fixed;left:0;bottom:0;width:52px;z-index:36;pointer-events:none;will-change:transform}
+#elfCrew svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 5px 10px rgba(0,0,0,.25))}
+#elfCrew .elf-rig{transform-box:fill-box;transform-origin:bottom center}
+#elfCrew.walking .elf-rig{animation:elfWalk .28s ease-in-out infinite alternate}
+#elfCrew.packing .elf-rig{animation:elfPack .32s ease-in-out infinite alternate}
+#elfCrew.flip svg{transform:scaleX(-1)}
+@keyframes elfWalk{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-5px) rotate(4deg)}}
+@keyframes elfPack{from{transform:scale(1,1) rotate(-3deg)}to{transform:scale(1.06,.94) rotate(5deg)}}
+#snowBubble .btn + .btn{margin-top:6px}
+#previewPanel h3{margin:0 0 8px;font:800 13px/1 Nunito;color:var(--mute);letter-spacing:.03em;text-transform:uppercase}
+.prowBtns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.prowBtns:last-child{margin-bottom:0}
+
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.grid3{grid-template-columns:minmax(0,1fr)}.prow{grid-template-columns:22px minmax(0,1fr) 44px}.prow .em{grid-column:2/3}.wrow{grid-template-columns:minmax(0,1fr) 44px}.wrow .wlk{grid-column:1/2}.inv{grid-template-columns:minmax(0,1fr)}.top .brand{font-size:22px}#snowmanWrap{width:80px;right:12px}#snowUi{right:10px;bottom:106px}#snowBubble{max-width:196px}#plowTruck{width:144px}}
-@media(prefers-reduced-motion:reduce){.drawBtn,.rd,.santa svg,#snow i,.music.playing .bars i,#snowmanWrap .sm-rig,#snowmanWrap .sm-head,#snowmanWrap .sm-arm-l,#snowmanWrap .sm-arm-r,#snowmanWrap .sm-scarf-tail,#snowmanWrap .sm-eyes,#snowmanWrap .sm-eye,#snowmanWrap.blinking .sm-eye,#snowmanWrap.shiver .sm-rig,#plowTruck.plowing .plow-wheel{animation:none}}
+@media(max-width:600px){.grid3,.grid2{grid-template-columns:minmax(0,1fr)}.prow{grid-template-columns:22px minmax(0,1fr) 44px}.prow .em{grid-column:2/3}.wrow{grid-template-columns:minmax(0,1fr) 44px}.wrow .wlk{grid-column:1/2}.inv{grid-template-columns:minmax(0,1fr)}.top .brand{font-size:22px}#snowmanWrap{width:80px;right:12px}#treeWrap{width:82px;right:94px}#treeGifts{width:104px;height:36px}.t-gift{width:19px;height:18px}#flySleigh{width:210px}#elfCrew{width:42px}#snowUi{right:10px;bottom:106px}#snowBubble{max-width:196px}#plowTruck{width:144px}}
+@media(prefers-reduced-motion:reduce){.drawBtn,.rd,.santa svg,#snow i,.music.playing .bars i,#snowmanWrap .sm-rig,#snowmanWrap .sm-head,#snowmanWrap .sm-arm-l,#snowmanWrap .sm-arm-r,#snowmanWrap .sm-scarf-tail,#snowmanWrap .sm-eyes,#snowmanWrap .sm-eye,#snowmanWrap.blinking .sm-eye,#snowmanWrap.shiver .sm-rig,#plowTruck.plowing .plow-wheel,#treeWrap .t-light-a,#treeWrap .t-light-b,#treeWrap .t-star,#treeWrap.shake svg.tree-svg,#elfCrew.walking .elf-rig,#elfCrew.packing .elf-rig,.t-gift{animation:none}}
 </style>
 <script src="config.js"></script>
 </head><body>
@@ -268,7 +314,38 @@ body{padding-bottom:130px}
       <button class="btn wide" id="loginBtn" type="submit">Open my Secret Santa</button>
       <p class="status" id="loginMsg" role="status"></p>
     </form>
-    <p class="foot">Organizing this year? <a href="#organize" class="link">Set up a Secret Santa</a></p>
+    <p class="foot">Organizing this year? <a href="#organize" class="link">Set up a Secret Santa</a><span id="previewSep"> · </span><button class="link" id="previewTreeBtn" type="button">Preview everything</button></p>
+    <p class="foot" id="loginTreeNote" style="margin-top:8px" hidden></p>
+    <div class="card" id="previewPanel" hidden>
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <h2>Preview all features</h2>
+        <button class="btn ghost small" id="closePreviewBtn" type="button">Close</button>
+      </div>
+      <p class="sub" style="margin-bottom:14px">Tap any button below to test every stage and animation right here on your screen.</p>
+      <h3>1. Christmas tree growth</h3>
+      <div class="prowBtns" id="pStageBtns">
+        <button class="btn ghost small" type="button" data-pstage="0">1. Seed</button>
+        <button class="btn ghost small" type="button" data-pstage="1">2. Sapling</button>
+        <button class="btn ghost small" type="button" data-pstage="2">3. Small pine</button>
+        <button class="btn ghost small" type="button" data-pstage="3">4. Full pine</button>
+        <button class="btn ghost small" type="button" data-pstage="4">5. Lit + Santa!</button>
+      </div>
+      <h3>2. Snow, snowman &amp; snowplow</h3>
+      <div class="prowBtns">
+        <button class="btn ghost small" type="button" data-pact="snow50">Snow 50% (shiver)</button>
+        <button class="btn ghost small" type="button" data-pact="snow100">Snow 100% (buried)</button>
+        <button class="btn ghost small" type="button" data-pact="plow">Run snowplow</button>
+      </div>
+      <h3>3. Santa gift drop &amp; elves</h3>
+      <div class="prowBtns">
+        <button class="btn ghost small" type="button" data-pact="santa">Call Santa sleigh</button>
+        <button class="btn ghost small" type="button" data-pact="elves">Send elves cleanup</button>
+      </div>
+      <h3>4. Full-screen reveal</h3>
+      <div class="prowBtns">
+        <button class="btn small" type="button" data-pact="draw">Preview Draw Show</button>
+      </div>
+    </div>
   </div></main>
 </section>
 
@@ -279,11 +356,12 @@ body{padding-bottom:130px}
     <div id="orgForm">
       <div class="card">
         <h2>The exchange</h2>
-        <p class="sub">Shown to everyone after they log in.</p>
-        <div class="grid3">
+        <p class="sub">Shown to everyone after they log in. Today (even an hour from now) or any future date works.</p>
+        <div class="grid2">
           <div><label for="fE">Name</label><input id="fE" maxlength="40" placeholder="Friends Secret Santa"></div>
           <div><label for="fB">Budget</label><input id="fB" maxlength="20" placeholder="₹1,000"></div>
-          <div><label for="fD">Gift exchange day</label><input id="fD" type="date"></div>
+          <div><label for="fD">Gift exchange / reveal day</label><input id="fD" type="date"></div>
+          <div><label for="fT">Estimated reveal time</label><input id="fT" type="time"></div>
         </div>
       </div>
       <div class="card" style="margin-top:20px">
@@ -314,6 +392,7 @@ body{padding-bottom:130px}
         </div>
         <div class="row"><a class="btn" href="#">Go to login</a><button class="btn ghost" id="resetBtn" type="button">Start a new Secret Santa</button></div>
       </div>
+      <p class="foot" id="orgTreeNote"></p>
     </div>
   </div></main>
 </section>
@@ -325,6 +404,7 @@ body{padding-bottom:130px}
     <p>Your person has been sealed away. Make sure nobody's peeking at your screen, turn your sound on, then press the button.</p>
     <button class="drawBtn" id="drawBtn" type="button">Draw!</button>
     <div class="facts" id="drawFacts"></div>
+    <p class="foot" id="drawTreeNote" style="color:#d9efe5;margin-top:16px"></p>
   </div>
 </section>
 
@@ -354,6 +434,7 @@ body{padding-bottom:130px}
           <form><input maxlength="1000" placeholder="Drop a hint…" aria-label="Message"><button class="btn" type="submit">Send</button></form><p class="status" role="status"></p></div>
       </div>
     </div>
+    <p class="foot" id="dashTreeNote"></p>
   </main>
 </section>
 
@@ -383,6 +464,112 @@ body{padding-bottom:130px}
 </div>
 
 <div id="snowScene">
+  <div id="treeWrap" data-stage="0" role="button" tabindex="0" aria-label="Christmas tree — tap to check growth or call Santa" hidden>
+    <div id="treeHint" aria-hidden="true">Tap for Santa!</div>
+    <svg class="tree-svg" viewBox="0 0 130 165" aria-hidden="true">
+      <!-- Wooden planter & snowy soil -->
+      <path d="M44 142 L86 142 L80 163 L50 163 Z" fill="#8b4d2b" stroke="#5d3018" stroke-width="2"/>
+      <rect x="41" y="138" width="48" height="6" rx="3" fill="#a55e36" stroke="#5d3018" stroke-width="1.5"/>
+      <ellipse cx="65" cy="138" rx="19" ry="4.5" fill="#4f3322"/>
+      <!-- Stage 0: Seed & baby sprout -->
+      <g class="t-part t-sprout">
+        <ellipse cx="65" cy="138" rx="7" ry="3.5" fill="#70442a"/>
+        <path d="M65 138 Q65 123 65 117" stroke="#2c8f56" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <path d="M65 124 Q55 114 50 120 Q56 128 65 124 Z" fill="#3bb26d"/>
+        <path d="M65 120 Q75 110 80 116 Q74 124 65 120 Z" fill="#2c8f56"/>
+        <path class="t-snow" d="M51 119 Q58 115 64 120" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+      </g>
+      <!-- Stage 1+: Trunk + Bottom Pine Tier -->
+      <g class="t-part t-s1">
+        <rect x="59" y="122" width="12" height="17" rx="2" fill="#6b3e26"/>
+        <path d="M18 126 Q65 134 112 126 L88 86 Q65 94 42 86 Z" fill="#0e4d36" stroke="#083223" stroke-width="1.8" stroke-linejoin="round"/>
+        <path class="t-snow" d="M22 124 Q34 118 45 124 Q57 119 67 125 Q80 118 93 125 Q102 119 109 124 Q96 130 65 131 Q35 130 22 124 Z" fill="#ffffff"/>
+      </g>
+      <!-- Stage 2+: Middle Pine Tier -->
+      <g class="t-part t-s2">
+        <path d="M26 94 Q65 103 104 94 L83 56 Q65 64 47 56 Z" fill="#136345" stroke="#083223" stroke-width="1.8" stroke-linejoin="round"/>
+        <path class="t-snow" d="M30 92 Q42 86 54 92 Q66 87 77 93 Q90 86 100 92 Q86 98 65 99 Q42 98 30 92 Z" fill="#ffffff"/>
+      </g>
+      <!-- Stage 3+: Top Pine Tier -->
+      <g class="t-part t-s3">
+        <path d="M37 64 Q65 72 93 64 L65 20 Z" fill="#187854" stroke="#083223" stroke-width="1.8" stroke-linejoin="round"/>
+        <path class="t-snow" d="M54 36 Q65 22 76 36 Q65 40 54 36 Z" fill="#ffffff"/>
+        <path class="t-snow" d="M40 62 Q52 56 64 62 Q77 56 90 62 Q76 67 65 68 Q52 67 40 62 Z" fill="#ffffff"/>
+      </g>
+      <!-- Stage 4: Decorated early before D-day! -->
+      <g class="t-part t-decor">
+        <!-- Garland & ornaments -->
+        <path d="M46 54 Q65 64 84 52 M34 86 Q65 98 96 84 M25 116 Q65 129 105 114" stroke="#f0b443" stroke-width="2.2" stroke-dasharray="4 3" fill="none" opacity=".88"/>
+        <circle cx="53" cy="52" r="4" fill="#c0172f"/>
+        <circle cx="75" cy="56" r="3.6" fill="#f0b443"/>
+        <circle cx="44" cy="84" r="4.2" fill="#f0b443"/>
+        <circle cx="66" cy="77" r="4.2" fill="#c0172f"/>
+        <circle cx="84" cy="86" r="4" fill="#6fb7ff"/>
+        <circle cx="35" cy="116" r="4.5" fill="#c0172f"/>
+        <circle cx="57" cy="111" r="4.2" fill="#f0b443"/>
+        <circle cx="78" cy="117" r="4.4" fill="#c0172f"/>
+        <circle cx="95" cy="112" r="4" fill="#f0b443"/>
+        <!-- Twinkling lights -->
+        <circle class="t-light-a" cx="62" cy="43" r="2.6" fill="#fff2a6"/>
+        <circle class="t-light-b" cx="54" cy="70" r="2.6" fill="#ff758f"/>
+        <circle class="t-light-a" cx="77" cy="71" r="2.6" fill="#fff2a6"/>
+        <circle class="t-light-b" cx="46" cy="102" r="2.6" fill="#fff2a6"/>
+        <circle class="t-light-a" cx="69" cy="99" r="2.6" fill="#7ee8fa"/>
+        <circle class="t-light-b" cx="88" cy="103" r="2.6" fill="#ff758f"/>
+        <!-- Topper star -->
+        <path class="t-star" d="M65 4 L68.5 13 L78 13.5 L70.5 19.5 L73 29 L65 23.5 L57 29 L59.5 19.5 L52 13.5 L61.5 13 Z" fill="#f0b443" stroke="#d48c16" stroke-width="1.2"/>
+      </g>
+    </svg>
+    <div id="treeGifts" role="button" tabindex="0" aria-label="Gifts under the tree — tap to call elves" hidden></div>
+  </div>
+  <div id="flySleigh" aria-hidden="true" hidden>
+    <svg viewBox="0 0 470 115" aria-hidden="true">
+      <path d="M150 66 C210 58 265 62 310 54 C360 48 395 54 425 46" stroke="#f0b443" stroke-width="2.5" fill="none"/>
+      <use href="#sleigh" x="0" y="6" width="170" height="110"/>
+      <use class="rd" href="#deer" x="186" y="14" width="120" height="92"/>
+      <use class="rd b" href="#deer" x="322" y="6" width="120" height="92"/>
+      <circle class="rd b" cx="442" cy="30" r="5" fill="#ff2a3d"/>
+    </svg>
+  </div>
+  <div id="dropGift" aria-hidden="true" hidden>
+    <svg viewBox="0 0 32 30" aria-hidden="true">
+      <rect x="3" y="8" width="26" height="20" rx="3" fill="#c0172f" stroke="#8f0f20" stroke-width="1.6"/>
+      <rect x="2" y="6" width="28" height="6" rx="2" fill="#d91e38" stroke="#8f0f20" stroke-width="1.4"/>
+      <path d="M16 6 V28 M3 17 H29" stroke="#f0b443" stroke-width="3.2"/>
+      <path d="M16 6 C11 1 8 4 12 6 C16 6 16 6 16 6 M16 6 C21 1 24 4 20 6 Z" fill="#f0b443"/>
+    </svg>
+  </div>
+  <div id="elfCrew" aria-hidden="true" hidden>
+    <svg viewBox="0 0 80 96" aria-hidden="true">
+      <g class="elf-rig">
+        <!-- Gift sack carried over shoulder -->
+        <path d="M48 38 C64 34 74 48 72 64 C70 76 54 78 44 70 Z" fill="#9a5b32" stroke="#6d3d1e" stroke-width="2"/>
+        <path d="M49 41 Q55 36 60 41" stroke="#f0b443" stroke-width="2.5" fill="none"/>
+        <!-- Boots -->
+        <ellipse cx="27" cy="88" rx="7" ry="4" fill="#22161a"/>
+        <ellipse cx="42" cy="88" rx="7" ry="4" fill="#22161a"/>
+        <!-- Legs & green elf tunic -->
+        <path d="M27 72 V86 M42 72 V86" stroke="#c0172f" stroke-width="6" stroke-linecap="round"/>
+        <path d="M20 48 L48 48 L52 74 L16 74 Z" fill="#0e4d36" stroke="#083223" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M17 61 H51" stroke="#22161a" stroke-width="4.5"/>
+        <rect x="30" y="58" width="8" height="7" rx="1.5" fill="#f0b443"/>
+        <!-- Head, pointy ear & rosy cheeks -->
+        <path d="M46 31 L54 27 L48 37 Z" fill="#f6c9a8"/>
+        <circle cx="34" cy="34" r="13" fill="#f6c9a8" stroke="#d9a582" stroke-width="1.2"/>
+        <circle cx="28" cy="37" r="2.6" fill="#f39c9c" opacity=".85"/>
+        <circle cx="29" cy="32" r="2" fill="#22161a"/>
+        <circle cx="38" cy="32" r="2" fill="#22161a"/>
+        <path d="M30 39 Q34 43 38 39" stroke="#22161a" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+        <!-- Pointy green & red elf hat with bell -->
+        <path d="M20 26 C24 10 38 4 50 10 C42 15 44 21 47 26 Z" fill="#0e4d36" stroke="#083223" stroke-width="1.5"/>
+        <path d="M19 25 Q34 21 48 25 L49 30 Q34 26 18 30 Z" fill="#c0172f"/>
+        <circle cx="51" cy="11" r="3.5" fill="#f0b443"/>
+        <!-- Arm holding sack -->
+        <path d="M42 52 L53 45" stroke="#0e4d36" stroke-width="5.5" stroke-linecap="round"/>
+        <circle cx="53" cy="45" r="3.5" fill="#f6c9a8"/>
+      </g>
+    </svg>
+  </div>
   <div id="snowmanWrap" role="button" tabindex="0" aria-label="Snowman — click to hop or clear snow">
     <svg viewBox="0 0 120 150" aria-hidden="true">
       <defs>
@@ -477,6 +664,7 @@ body{padding-bottom:130px}
     <div id="snowBubble" role="status" aria-live="polite">
       <div id="snowMsg"></div>
       <button class="btn" id="clearSnowBtn" type="button">Clean me up!</button>
+      <button class="btn" id="elfSnowBtn" type="button" hidden>Send elves</button>
     </div>
   </div>
 </div>
@@ -556,19 +744,40 @@ async function initDB() {
 }
 
 /* ---------- helpers ---------- */
+const localYMD = (ms = Date.now()) => { const x = new Date(ms); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+const soonHHMM = (mins = 60) => { const x = new Date(Date.now() + mins * 60000); const today = localYMD(); return localYMD(x.getTime()) === today ? `${String(x.getHours()).padStart(2, '0')}:${String(x.getMinutes()).padStart(2, '0')}` : '23:59'; };
 const fmtDate = d => { if (!d) return ''; const x = new Date(d + 'T00:00'); return isNaN(x) ? d : x.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'long' }); };
+const fmtClock = t => { if (!t) return ''; const x = new Date('2000-01-01T' + t); return isNaN(x) ? t : x.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); };
 const fmtTime = t => { const x = new Date(t); return isNaN(x) ? '' : x.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); };
+const fmtLeft = ms => {
+  if (ms <= 0) return 'Reveal time!';
+  if (ms < 60000) return '< 1m left';
+  if (ms < 3600000) return `${Math.ceil(ms / 60000)}m left`;
+  if (ms < 48 * 3600000) { const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000); return m ? `${h}h ${m}m left` : `${h}h left`; }
+  const d = Math.ceil(ms / 86400000); return `${d} day${d === 1 ? '' : 's'} left`;
+};
+const revealTimestamp = o => {
+  if (!o) return NaN;
+  if (typeof o.rev === 'number' && !isNaN(o.rev)) return o.rev;
+  if (o.d) return new Date(o.d + 'T' + (o.t || '23:59') + ':00').getTime();
+  return NaN;
+};
 const fixUrl = u => { u = clean(u); if (!u) return ''; if (!/^https?:\/\//i.test(u)) u = 'https://' + u; return u.replace(/^http:/i, 'https:'); };
 const safeLink = l => (typeof l === 'string' && l.startsWith('https://')) ? `<a href="${esc(l)}" target="_blank" rel="noopener noreferrer">${esc(l.replace(/^https:\/\/(www\.)?/, '').slice(0, 70))}</a>` : '';
-const factsHtml = o => [o.e, o.b && 'Budget ' + o.b, o.d && fmtDate(o.d)].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('');
+const factsHtml = o => {
+  const rev = revealTimestamp(o);
+  const when = o.d ? fmtDate(o.d) + (o.t ? ' · ' + fmtClock(o.t) : '') : '';
+  const cd = !isNaN(rev) ? `<span class="cdBadge">${esc(rev > Date.now() ? 'Reveal: ' + fmtLeft(rev - Date.now()) : 'Reveal time!')}</span>` : '';
+  return [o.e, o.b && 'Budget ' + o.b, when].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('') + cd;
+};
 const siteUrl = () => location.origin + location.pathname;
 const VIEWS = ['vLogin', 'vOrg', 'vDraw', 'vDash'];
-const show = id => { VIEWS.forEach(v => $('#' + v).hidden = v !== id); scrollTo(0, 0); };
+const show = id => { VIEWS.forEach(v => $('#' + v).hidden = v !== id); scrollTo(0, 0); syncTree(); };
 
-let snowmanSay = () => {};
+let snowmanSay = () => {}, syncTree = () => {};
 
 /* ---------- organizer ---------- */
-let ORG = ls.get('ss-org') || { e: '', b: '', d: '', people: Array.from({ length: 5 }, () => ({ n: '', m: '' })), game: null };
+let ORG = ls.get('ss-org') || { e: '', b: '', d: '', t: '', people: Array.from({ length: 5 }, () => ({ n: '', m: '' })), game: null };
 const saveOrg = () => ls.set('ss-org', ORG);
 const okEmail = m => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m);
 
@@ -576,7 +785,10 @@ function showOrg() {
   show('vOrg');
   $('#orgForm').hidden = !!ORG.game; $('#orgRes').hidden = !ORG.game;
   if (ORG.game) return renderInvites();
-  $('#fE').value = ORG.e; $('#fB').value = ORG.b; $('#fD').value = ORG.d;
+  const today = localYMD();
+  $('#fD').min = today;
+  if (ORG.d && ORG.d < today) { ORG.d = ''; ORG.t = ''; saveOrg(); }
+  $('#fE').value = ORG.e; $('#fB').value = ORG.b; $('#fD').value = ORG.d; $('#fT').value = ORG.t || '';
   $('#peopleSub').textContent = MAIL ? 'Names and email addresses. Invites are emailed automatically.' : 'Names and email addresses. You\'ll send each invite from your own email.';
   renderPeople();
 }
@@ -587,9 +799,15 @@ function renderPeople() {
     <button class="icon" type="button" data-rm="${i}" aria-label="Remove person ${i + 1}">×</button></div>`).join('');
 }
 $('#orgForm').addEventListener('input', e => {
-  const t = e.target;
+  const t = e.target, today = localYMD();
   if (t.dataset.f) ORG.people[+t.dataset.i][t.dataset.f] = t.value;
-  else { ORG.e = clean($('#fE').value); ORG.b = clean($('#fB').value); ORG.d = $('#fD').value; }
+  else {
+    ORG.e = clean($('#fE').value);
+    ORG.b = clean($('#fB').value);
+    ORG.d = $('#fD').value;
+    if (t.id === 'fD' && ORG.d && !$('#fT').value) $('#fT').value = ORG.d === today ? soonHHMM(60) : '19:00';
+    ORG.t = $('#fT').value;
+  }
   saveOrg(); $('#orgMsg').textContent = '';
 });
 $('#people').addEventListener('click', e => {
@@ -600,7 +818,12 @@ $('#people').addEventListener('click', e => {
 $('#addP').addEventListener('click', () => { ORG.people.push({ n: '', m: '' }); saveOrg(); renderPeople(); $('#people .prow:last-child input').focus(); });
 
 $('#createBtn').addEventListener('click', async () => {
-  const msg = $('#orgMsg'), btn = $('#createBtn');
+  const msg = $('#orgMsg'), btn = $('#createBtn'), today = localYMD();
+  if (!ORG.d) return msg.textContent = 'Pick a gift exchange day (today or a future date).';
+  if (ORG.d < today) return msg.textContent = 'Gift exchange day cannot be before today.';
+  if (!ORG.t) { ORG.t = ORG.d === today ? soonHHMM(60) : '19:00'; $('#fT').value = ORG.t; saveOrg(); }
+  const revAt = new Date(ORG.d + 'T' + ORG.t + ':00').getTime();
+  if (isNaN(revAt) || revAt <= Date.now() + 60000) return msg.textContent = 'Estimated reveal time must be ahead of the current time.';
   const ppl = ORG.people.map(p => ({ n: clean(p.n), m: clean(p.m) })).filter(p => p.n || p.m);
   if (ppl.some(p => !p.n)) return msg.textContent = 'Every email needs a name next to it.';
   if (ppl.length < 3) return msg.textContent = 'Add at least 3 people.';
@@ -613,16 +836,17 @@ $('#createBtn').addEventListener('click', async () => {
     const order = [...Array(n).keys()];
     for (let i = n - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [order[i], order[j]] = [order[j], order[i]]; }
     const giftee = []; order.forEach((p, j) => giftee[p] = order[(j + 1) % n]);
-    const info = { e: ORG.e, b: ORG.b, d: ORG.d };
+    const sownAt = Date.now();
+    const info = { e: ORG.e, b: ORG.b, d: ORG.d, t: ORG.t, rev: revAt };
     for (let i = 0; i < n; i++) {
       btn.textContent = `Sealing invites… ${i + 1} of ${n}`;
       const g = giftee[i];
-      const prof = { v: 1, ...info, me: ppl[i].n, wl: wl[i], giftee: { name: ppl[g].n, wl: wl[g], th: th[g] }, santaTh: th[i] };
+      const prof = { v: 1, ...info, at: sownAt, me: ppl[i].n, wl: wl[i], giftee: { name: ppl[g].n, wl: wl[g], th: th[g] }, santaTh: th[i] };
       await DB.set('people/' + await codeId(codes[i]), { box: await enc(await codeKey(codes[i]), prof), drawn: false });
     }
-    ORG.game = { ...info, at: Date.now(), rows: ppl.map((p, i) => ({ n: p.n, m: p.m, code: codes[i], sent: false, st: '' })) };
+    ORG.game = { ...info, at: sownAt, rows: ppl.map((p, i) => ({ n: p.n, m: p.m, code: codes[i], sent: false, st: '' })) };
     saveOrg(); showOrg();
-    snowmanSay("Invites are sealed tight — not even I peeked!", 3.6);
+    snowmanSay("Invites sealed & Christmas tree seed sown! Watch it grow before the reveal.", 4.2);
     if (MAIL) for (let i = 0; i < n; i++) await sendOne(i);
   } catch (e) {
     console.error(e); msg.textContent = 'Couldn\'t save the invites. Check your internet connection and Firebase settings, then try again.';
@@ -634,7 +858,7 @@ function inviteText(r) {
   return [`Ho ho ho, ${r.n}!`, '', `You're invited to ${g.e || 'our Secret Santa'}.`, '',
     `Your private code: ${fmtCode(r.code)}`, '', `Open this link, then press Draw to find out who you're buying for:`, `${siteUrl()}#code=${r.code}`, '',
     'Keep your code to yourself. It\'s your login for your wishlist and chats.',
-    ...(g.b ? ['', `Budget: ${g.b}`] : []), ...(g.d ? [`Gift exchange: ${fmtDate(g.d)}`] : [])].join('\n');
+    ...(g.b ? ['', `Budget: ${g.b}`] : []), ...(g.d ? [`Gift exchange: ${fmtDate(g.d)}${g.t ? ' at ' + fmtClock(g.t) : ''}`] : [])].join('\n');
 }
 let ejP = null;
 const loadEJ = () => ejP ||= new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js'; s.onload = () => res(window.emailjs); s.onerror = () => { ejP = null; rej(new Error('Could not load EmailJS SDK (check network or ad-blocker).')); }; document.head.appendChild(s); });
@@ -891,16 +1115,26 @@ mBtn.addEventListener('click', () => {
 const duck = on => { bgm.volume = on ? QUIET : VOL; };
 musicUI(); startMusic();
 
-/* ---------- falling snow, snowman thresholds & snowplow ---------- */
+/* ---------- falling snow, snowman thresholds, snowplow, tree, Santa & elves ---------- */
 (() => {
   const scene = $('#snowScene'), canvas = $('#snowCanvas'), ctx = canvas.getContext('2d');
-  const smWrap = $('#snowmanWrap'), bubble = $('#snowBubble'), msgEl = $('#snowMsg'), clearBtn = $('#clearSnowBtn'), uiWrap = $('#snowUi'), truckEl = $('#plowTruck');
+  const smWrap = $('#snowmanWrap'), treeWrap = $('#treeWrap'), treeHint = $('#treeHint'), treeGiftsEl = $('#treeGifts');
+  const flySleigh = $('#flySleigh'), dropGiftEl = $('#dropGift'), elfCrew = $('#elfCrew');
+  const bubble = $('#snowBubble'), msgEl = $('#snowMsg'), clearBtn = $('#clearSnowBtn'), elfBtn = $('#elfSnowBtn'), uiWrap = $('#snowUi'), truckEl = $('#plowTruck');
   if (!canvas || !ctx) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const COLS = 96;
+  const COLS = 96, MAX_GIFTS = 5;
+  const GIFT_LAYOUT = [
+    { left: 6, rot: -7, c: '#c0172f', d: '#8f0f20', r: '#f0b443' },
+    { left: 102, rot: 8, c: '#1f7a4c', d: '#0d472a', r: '#f0b443' },
+    { left: 30, rot: 4, c: '#2b6cb0', d: '#1b497a', r: '#ffffff' },
+    { left: 82, rot: -6, c: '#8e2455', d: '#5c1234', r: '#f0b443' },
+    { left: 56, rot: 2, c: '#d97706', d: '#9a4f04', r: '#c0172f' }
+  ];
   let W = 0, H = 0, dpr = 1, smH = 122, maxH = 136;
   let cols = new Float32Array(COLS), flakes = [], sprays = [];
-  let plowing = false, plowX = -260, thankTimer = 0, lastT = performance.now(), state = 'calm';
+  let plowing = false, plowX = -260, thankTimer = 0, lastT = performance.now(), state = 'calm', treeShook = false, treeStage = 0, treeStatusText = '';
+  let gifts = [], santaFly = null, giftDrop = null, elfJob = null, autoSantaTimer = null, hintTimer = null, stage4Shown = false;
 
   function resize() {
     W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2);
@@ -914,7 +1148,7 @@ musicUI(); startMusic();
     }
   }
   function spawnFlake(y = -8) {
-    return { x: Math.random() * (W || 800), y, r: 2 + Math.random() * 2.8, vy: 28 + Math.random() * 34, vx: -10 + Math.random() * 20, wobble: Math.random() * 6.28 };
+    return { x: Math.random() * (W || 800), y, r: 2 + Math.random() * 2.8, vy: 18 + Math.random() * 22, vx: -7 + Math.random() * 14, wobble: Math.random() * 6.28 };
   }
   function deposit(x, amt) {
     const idx = Math.max(0, Math.min(COLS - 1, Math.floor((x / Math.max(1, W)) * COLS)));
@@ -956,6 +1190,20 @@ musicUI(); startMusic();
   ];
   const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 
+  function showBubble(text, { dur = 0, showClear = false, clearText = '', showElf = false, happy = false } = {}) {
+    if (happy) {
+      smWrap.classList.remove('happy');
+      void smWrap.offsetWidth;
+      smWrap.classList.add('happy');
+    }
+    if (dur > 0) thankTimer = dur;
+    msgEl.textContent = text;
+    clearBtn.hidden = !showClear;
+    if (showClear && clearText) clearBtn.textContent = clearText;
+    elfBtn.hidden = !showElf;
+    bubble.classList.add('on');
+  }
+
   function updateSnowmanUI(snowPx) {
     if (plowing) return;
     const pct = snowPx / Math.max(1, smH);
@@ -968,19 +1216,13 @@ musicUI(); startMusic();
       if (state !== 'full') {
         state = 'full';
         smWrap.classList.add('blinking', 'shiver');
-        msgEl.textContent = pick(MSG_FULL);
-        clearBtn.textContent = 'Bring the snowplow';
-        clearBtn.hidden = false;
-        bubble.classList.add('on');
+        showBubble(pick(MSG_FULL), { showClear: true, clearText: 'Bring the snowplow' });
       }
     } else if (pct >= .50) {
       if (state !== 'half') {
         state = 'half';
         smWrap.classList.add('blinking', 'shiver');
-        msgEl.textContent = pick(MSG_HALF);
-        clearBtn.textContent = 'Brush off the snow';
-        clearBtn.hidden = false;
-        bubble.classList.add('on');
+        showBubble(pick(MSG_HALF), { showClear: true, clearText: 'Brush off the snow' });
       }
     } else if (state !== 'calm') {
       state = 'calm';
@@ -995,6 +1237,7 @@ musicUI(); startMusic();
       return;
     }
     plowing = true;
+    treeShook = false;
     state = 'plowing';
     thankTimer = 0;
     bubble.classList.remove('on');
@@ -1004,30 +1247,94 @@ musicUI(); startMusic();
     truckEl.classList.add('plowing');
   }
   clearBtn.addEventListener('click', startPlow);
+  elfBtn.addEventListener('click', () => { bubble.classList.remove('on'); summonElves(); });
+
   function pokeSnowman() {
     if (plowing) return;
     if (snowAtSnowman() / Math.max(1, smH) >= .45) return startPlow();
-    smWrap.classList.remove('happy');
-    void smWrap.offsetWidth;
-    smWrap.classList.add('happy');
-    thankTimer = 2.2;
-    msgEl.textContent = pick(MSG_HI);
-    clearBtn.hidden = true;
-    bubble.classList.add('on');
+    if (gifts.length >= 2 && !elfJob) {
+      return showBubble(`Already ${gifts.length} gifts piled under the tree! Call the elves to pack them?`, { dur: 4, showElf: true, happy: true });
+    }
+    if (!treeWrap.hidden && treeStage === 4) {
+      return showBubble("The tree is all lit up! Tap the tree anytime to summon Santa.", { dur: 3.4, happy: true });
+    }
+    showBubble(pick(MSG_HI), { dur: 2.2, happy: true });
   }
   smWrap.addEventListener('click', pokeSnowman);
   smWrap.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pokeSnowman(); } });
   snowmanSay = (text, dur = 3.2) => {
     if (plowing || reduce) return;
     if (snowAtSnowman() / Math.max(1, smH) >= .48) return;
-    smWrap.classList.remove('happy');
-    void smWrap.offsetWidth;
-    smWrap.classList.add('happy');
-    thankTimer = dur;
-    msgEl.textContent = text;
-    clearBtn.hidden = true;
-    bubble.classList.add('on');
+    showBubble(text, { dur, happy: true });
   };
+
+  /* ---------- Santa sleigh flyover, gifts & elf cleanup ---------- */
+  function showTreeHint(ms = 4500) {
+    clearTimeout(hintTimer);
+    treeHint.classList.add('on');
+    if (ms > 0) hintTimer = setTimeout(() => treeHint.classList.remove('on'), ms);
+  }
+  function hideTreeHint() {
+    clearTimeout(hintTimer);
+    treeHint.classList.remove('on');
+  }
+  function renderGifts() {
+    const mobile = W <= 600;
+    const scale = mobile ? .76 : 1;
+    treeGiftsEl.hidden = !gifts.length;
+    treeGiftsEl.innerHTML = gifts.map((g, idx) => {
+      const slot = GIFT_LAYOUT[idx % GIFT_LAYOUT.length];
+      const leftPx = Math.round(slot.left * scale);
+      return `<div class="t-gift" style="left:${leftPx}px;transform:rotate(${slot.rot}deg)"><svg viewBox="0 0 32 30" aria-hidden="true"><rect x="3" y="8" width="26" height="20" rx="3" fill="${g.c}" stroke="${g.d}" stroke-width="1.6"/><rect x="2" y="6" width="28" height="6" rx="2" fill="${g.c}" stroke="${g.d}" stroke-width="1.4"/><path d="M16 6 V28 M3 17 H29" stroke="${g.r}" stroke-width="3.2"/><path d="M16 6 C11 1 8 4 12 6 M16 6 C21 1 24 4 20 6 Z" fill="${g.r}"/></svg></div>`;
+    }).join('');
+  }
+  function clearGifts() {
+    gifts = [];
+    renderGifts();
+  }
+  function addGift(autoMode = false) {
+    const style = GIFT_LAYOUT[gifts.length % GIFT_LAYOUT.length];
+    gifts.push(style);
+    renderGifts();
+    treeWrap.classList.remove('shake');
+    void treeWrap.offsetWidth;
+    treeWrap.classList.add('shake');
+    if (autoMode) {
+      showTreeHint(4800);
+      snowmanSay("Tree's all lit up! Tap the tree anytime to call Santa for another gift.", 4.6);
+    } else if (gifts.length >= MAX_GIFTS) {
+      snowmanSay("5 gifts stacked! Tap the gift pile for elves — or tap the tree to pack & restock.", 3.8);
+    } else if (gifts.length === 2) {
+      snowmanSay("Another gift from Santa! Tap the gift pile anytime to call the elves.", 3.6);
+    } else {
+      snowmanSay("Special delivery from Santa! Tap the tree for more.", 3);
+    }
+  }
+  function summonSanta({ auto = false } = {}) {
+    if (!$('#show').hidden || treeWrap.hidden || treeStage !== 4) return;
+    if (santaFly || giftDrop || elfJob) return;
+    if (gifts.length >= MAX_GIFTS && !auto) {
+      snowmanSay("Gift pile is full — elves are clearing space for Santa first!", 3);
+      return summonElves(() => summonSanta({ auto: false }));
+    }
+    if (reduce) { addGift(auto); return; }
+    const sw = flySleigh.getBoundingClientRect().width || (W <= 600 ? 210 : 290);
+    flySleigh.hidden = false;
+    santaFly = { x: -sw - 24, sw, dur: 2.6, t: 0, dropped: false, auto };
+  }
+  function summonElves(afterCb = null) {
+    if (!$('#show').hidden || treeWrap.hidden || !gifts.length || elfJob) return;
+    if (reduce) {
+      clearGifts();
+      snowmanSay("Elves packed those gifts off to the workshop!", 3.2);
+      if (afterCb) afterCb();
+      return;
+    }
+    elfCrew.hidden = false;
+    elfCrew.classList.remove('flip', 'packing');
+    elfCrew.classList.add('walking');
+    elfJob = { phase: 'in', x: W + 24, t: 0, afterCb };
+  }
 
   function tick(now) {
     requestAnimationFrame(tick);
@@ -1048,13 +1355,18 @@ musicUI(); startMusic();
       }
     }
 
-    // Falling snow + steady gentle accumulation across footer
-    const baseRate = 3.1 * dt;
-    for (let i = 0; i < COLS; i++) cols[i] = Math.min(maxH, cols[i] + baseRate);
+    const stage4Active = !treeWrap.hidden && treeStage === 4;
+    if (stage4Active) {
+      // Once tree is fully grown & lit, snow no longer accumulates and any existing pile gently melts away
+      for (let i = 0; i < COLS; i++) cols[i] = Math.max(0, cols[i] - 20 * dt);
+    } else {
+      const baseRate = 1.65 * dt;
+      for (let i = 0; i < COLS; i++) cols[i] = Math.min(maxH, cols[i] + baseRate);
+    }
 
     for (const f of flakes) {
-      f.wobble += dt * 1.8;
-      f.x += (f.vx + Math.sin(f.wobble) * 14) * dt;
+      f.wobble += dt * 1.3;
+      f.x += (f.vx + Math.sin(f.wobble) * 10) * dt;
       f.y += f.vy * dt;
       if (f.x < -10) f.x = W + 10;
       if (f.x > W + 10) f.x = -10;
@@ -1062,7 +1374,7 @@ musicUI(); startMusic();
       const ci = Math.max(0, Math.min(COLS - 1, Math.floor((f.x / Math.max(1, W)) * COLS)));
       const groundY = H - cols[ci];
       if (f.y >= groundY) {
-        deposit(f.x, .75);
+        if (!stage4Active) deposit(f.x, .42);
         Object.assign(f, spawnFlake(-6));
       } else {
         ctx.beginPath();
@@ -1109,12 +1421,8 @@ musicUI(); startMusic();
         truckEl.style.transform = 'translateX(-260px)';
         state = 'calm';
         smWrap.classList.remove('blinking', 'shiver');
-        smWrap.classList.add('happy');
-        thankTimer = 2.8;
         uiWrap.style.bottom = (W <= 600 ? 106 : 132) + 'px';
-        msgEl.textContent = pick(MSG_THANK);
-        clearBtn.hidden = true;
-        bubble.classList.add('on');
+        showBubble(pick(MSG_THANK), { dur: 2.8, happy: true });
       }
     }
 
@@ -1131,7 +1439,7 @@ musicUI(); startMusic();
     ctx.fillStyle = grad;
     ctx.fill();
 
-    // Soft icy crest highlight so snow stands out on light cream backgrounds
+    // Soft icy crest highlight
     ctx.beginPath();
     for (let i = 0; i < COLS; i++) {
       const x = i * step, y = H - cols[i];
@@ -1155,11 +1463,362 @@ musicUI(); startMusic();
       ctx.fill();
     }
 
+    // Tree snow dusting & plow shake
+    const treeRect = treeWrap.getBoundingClientRect();
+    let treeSnowPx = 0;
+    if (!treeWrap.hidden && treeRect.width > 0 && !stage4Active) {
+      const tx0 = Math.max(0, Math.floor((treeRect.left / Math.max(1, W)) * COLS));
+      const tx1 = Math.min(COLS - 1, Math.ceil((treeRect.right / Math.max(1, W)) * COLS));
+      let tSum = 0, tN = 0;
+      for (let i = tx0; i <= tx1; i++) { tSum += cols[i]; tN++; }
+      treeSnowPx = tN ? tSum / tN : 0;
+    }
+    treeWrap.style.setProperty('--tree-snow', stage4Active ? '0' : Math.min(.95, (treeSnowPx / Math.max(1, smH)) * 1.15).toFixed(2));
+    if (plowing && !treeShook && !treeWrap.hidden) {
+      const bladeX = plowX + (truckEl.getBoundingClientRect().width || 188) * .9;
+      if (bladeX >= treeRect.left + treeRect.width * .4) {
+        treeShook = true;
+        treeWrap.classList.remove('shake');
+        void treeWrap.offsetWidth;
+        treeWrap.classList.add('shake');
+      }
+    }
+
+    // Santa sleigh flyover across top of screen
+    if (santaFly) {
+      santaFly.t += dt;
+      const p = Math.min(1, santaFly.t / santaFly.dur);
+      const x = -santaFly.sw - 24 + (W + santaFly.sw + 60) * p;
+      const topBase = W <= 600 ? 58 : 66;
+      const y = topBase - Math.sin(p * Math.PI) * 18;
+      const tilt = (0.5 - p) * 7;
+      flySleigh.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${tilt.toFixed(1)}deg)`;
+
+      const sleighCenterX = x + santaFly.sw * .24;
+      const treeMidX = treeRect.width > 0 ? treeRect.left + treeRect.width * .5 : W - 140;
+      if (!santaFly.dropped && sleighCenterX >= treeMidX - 10) {
+        santaFly.dropped = true;
+        dropGiftEl.hidden = false;
+        giftDrop = {
+          x: treeMidX - 13,
+          y: y + (W <= 600 ? 28 : 38),
+          vy: 140,
+          targetY: H - (W <= 600 ? 24 : 28),
+          rot: -10,
+          auto: santaFly.auto
+        };
+      }
+      if (p >= 1) {
+        santaFly = null;
+        flySleigh.hidden = true;
+      }
+    }
+
+    // Falling gift box from sleigh to tree base
+    if (giftDrop) {
+      giftDrop.vy += 980 * dt;
+      giftDrop.y += giftDrop.vy * dt;
+      giftDrop.rot += 95 * dt;
+      if (giftDrop.y >= giftDrop.targetY) {
+        const auto = giftDrop.auto;
+        giftDrop = null;
+        dropGiftEl.hidden = true;
+        addGift(auto);
+      } else {
+        dropGiftEl.style.transform = `translate(${giftDrop.x.toFixed(1)}px, ${giftDrop.y.toFixed(1)}px) rotate(${giftDrop.rot.toFixed(1)}deg)`;
+      }
+    }
+
+    // Elf cleanup crew scurrying in from the right to pack gifts
+    if (elfJob) {
+      const targetX = treeRect.width > 0 ? treeRect.left + treeRect.width * .45 : W - 145;
+      const speed = W <= 600 ? 210 : 280;
+      if (elfJob.phase === 'in') {
+        elfJob.x -= speed * dt;
+        if (elfJob.x <= targetX) {
+          elfJob.x = targetX;
+          elfJob.phase = 'pack';
+          elfJob.t = 0;
+          elfCrew.classList.remove('walking');
+          elfCrew.classList.add('packing');
+          treeGiftsEl.querySelectorAll('.t-gift').forEach((el, idx) => {
+            el.style.animationDelay = (idx * .06) + 's';
+            el.classList.add('packing');
+          });
+        }
+      } else if (elfJob.phase === 'pack') {
+        elfJob.t += dt;
+        if (elfJob.t >= .55) {
+          clearGifts();
+          elfJob.phase = 'out';
+          elfCrew.classList.remove('packing');
+          elfCrew.classList.add('walking', 'flip');
+        }
+      } else if (elfJob.phase === 'out') {
+        elfJob.x += speed * dt;
+        if (elfJob.x > W + 40) {
+          const cb = elfJob.afterCb;
+          elfJob = null;
+          elfCrew.hidden = true;
+          elfCrew.classList.remove('walking', 'packing', 'flip');
+          snowmanSay("Elves packed those gifts off to the workshop!", 3.2);
+          if (cb) cb();
+        }
+      }
+      if (elfJob) elfCrew.style.transform = `translateX(${elfJob.x.toFixed(1)}px)`;
+    }
+
     updateSnowmanUI(snowAtSnowman());
   }
 
+  const pParams = new URLSearchParams(location.search);
+  let previewOpen = pParams.has('preview') || pParams.has('tree');
+  let treePreview = pParams.get('tree') ?? (previewOpen ? '0' : null), tapStreak = 0, tapReset = null;
+  const previewPanel = $('#previewPanel');
+  window.previewTree = s => {
+    treePreview = s === null || s === undefined ? null : String(s);
+    previewOpen = treePreview !== null;
+    syncTree();
+    return treeStage;
+  };
+
+  function updateTreeNotes(planted, isPreview) {
+    const pBtn = $('#previewTreeBtn'), pSep = $('#previewSep');
+    const loginNote = $('#loginTreeNote'), orgNote = $('#orgTreeNote'), drawNote = $('#drawTreeNote'), dashNote = $('#dashTreeNote');
+    const gameObj = ME || ORG?.game;
+    const revAt = revealTimestamp(gameObj);
+    const remMs = !isNaN(revAt) ? revAt - Date.now() : NaN;
+    let note = '';
+    if (planted || isPreview) {
+      if (treeStage === 4) {
+        note = isPreview
+          ? 'Previewing full-grown tree: tap the tree anytime to summon Santa (and tap the gift pile for elves)!'
+          : 'Your Christmas tree is fully lit! Tap the tree anytime to summon Santa — and tap the gift pile for elves.';
+      } else if (isPreview) {
+        note = `Previewing tree growth (${treeStage + 1}/5) — tap the tree to grow it, or tap Close preview.`;
+      } else {
+        note = !isNaN(remMs)
+          ? `Your group's Christmas tree is planted & growing (${fmtLeft(remMs)}) — it'll light up early before reveal!`
+          : 'Your group\'s Christmas tree is planted & growing step by step in the corner.';
+      }
+    }
+    if (pBtn) {
+      pBtn.hidden = planted && !previewOpen;
+      if (pSep) pSep.hidden = planted && !previewOpen;
+      pBtn.textContent = previewOpen ? 'Close preview' : 'Preview everything';
+    }
+    if (previewPanel) {
+      previewPanel.hidden = !previewOpen;
+      previewPanel.querySelectorAll('[data-pstage]').forEach(b => {
+        const active = isPreview && +b.dataset.pstage === treeStage;
+        b.classList.toggle('ghost', !active);
+      });
+    }
+    if (loginNote) {
+      loginNote.hidden = !(planted || isPreview);
+      loginNote.textContent = note;
+    }
+    if (orgNote) orgNote.textContent = ORG?.game ? note : '';
+    if (drawNote) drawNote.textContent = ME ? note : '';
+    if (dashNote) dashNote.textContent = ME ? note : '';
+    if (ME) {
+      const cdText = !isNaN(revAt) ? (revAt > Date.now() ? 'Reveal: ' + fmtLeft(revAt - Date.now()) : 'Reveal time!') : '';
+      document.querySelectorAll('.cdBadge').forEach(el => { if (cdText) el.textContent = cdText; });
+    }
+  }
+
+  syncTree = () => {
+    const planted = !!(ME || ORG?.game);
+    const onLogin = !$('#vLogin').hidden;
+    if (planted && !onLogin) previewOpen = false;
+    const allowPreview = (previewOpen && onLogin) || !planted;
+    const pStage = allowPreview && treePreview !== null && /^[0-4]$/.test(treePreview) ? +treePreview : null;
+    if (!allowPreview && treePreview !== null) treePreview = null;
+    const active = pStage !== null || planted;
+    treeWrap.hidden = !active;
+    if (!active) {
+      clearTimeout(autoSantaTimer);
+      stage4Shown = false;
+      santaFly = null; flySleigh.hidden = true;
+      giftDrop = null; dropGiftEl.hidden = true;
+      elfJob = null; elfCrew.hidden = true; elfCrew.classList.remove('walking', 'packing', 'flip');
+      hideTreeHint();
+      clearGifts();
+      updateTreeNotes(false, false);
+      return;
+    }
+    if (pStage !== null) {
+      treeStage = pStage;
+      treeWrap.dataset.stage = String(treeStage);
+      treeStatusText = [
+        'Stage 1/5: Seed sown! Tap the tree to grow it.',
+        'Stage 2/5: Baby sapling! Tap the tree again.',
+        'Stage 3/5: Growing pine! Tap the tree again.',
+        'Stage 4/5: Full pine before reveal! Tap to light it up.',
+        'Stage 5/5: Fully lit! Tap the tree to call Santa (or Close preview).'
+      ][treeStage];
+    } else {
+      const gameObj = ME || ORG?.game;
+      let sownAt = gameObj?.at;
+      if (!sownAt && MEID) {
+        sownAt = ls.get('ss-tree-sown-' + MEID);
+        if (!sownAt) { sownAt = Date.now(); ls.set('ss-tree-sown-' + MEID, sownAt); }
+      }
+      sownAt ||= Date.now();
+      const now = Date.now();
+      const revAt = revealTimestamp(gameObj);
+      let growPct = 0, remMs = NaN;
+
+      if (!isNaN(revAt) && revAt <= now) {
+        growPct = 1;
+        remMs = 0;
+      } else if (!isNaN(revAt) && revAt > sownAt) {
+        const total = revAt - sownAt;
+        const early = Math.min(24 * 3600000, total * .15);
+        const fullAt = Math.max(sownAt + 30000, revAt - early);
+        growPct = Math.max(0, Math.min(1, (now - sownAt) / Math.max(1, fullAt - sownAt)));
+        remMs = revAt - now;
+      } else {
+        const fullAt = sownAt + 7 * 86400000;
+        growPct = Math.max(0, Math.min(1, (now - sownAt) / Math.max(1, fullAt - sownAt)));
+      }
+
+      treeStage = growPct >= 1 ? 4 : growPct >= (.65 / .85) ? 3 : growPct >= (.40 / .85) ? 2 : growPct >= (.15 / .85) ? 1 : 0;
+      treeWrap.dataset.stage = String(treeStage);
+
+      if (treeStage === 4) {
+        treeStatusText = !isNaN(remMs) && remMs > 0
+          ? `Full-grown & lit early (${fmtLeft(remMs)})! Tap the tree to call Santa.`
+          : 'Full-grown & lit for the reveal! Tap the tree to call Santa.';
+      } else if (treeStage === 0) {
+        treeStatusText = !isNaN(remMs)
+          ? `Seed sown! Tree will light up before reveal (${fmtLeft(remMs)}).`
+          : 'Seed sown! Watch our Christmas tree grow.';
+      } else {
+        treeStatusText = !isNaN(remMs)
+          ? `Christmas tree is ${Math.round(growPct * 100)}% to lights — ${fmtLeft(remMs)}!`
+          : `Christmas tree is ${Math.round(growPct * 100)}% grown!`;
+      }
+    }
+
+    if (treeStage === 4 && !stage4Shown) {
+      stage4Shown = true;
+      clearTimeout(autoSantaTimer);
+      autoSantaTimer = setTimeout(() => {
+        if (!treeWrap.hidden && treeStage === 4) summonSanta({ auto: true });
+      }, 650);
+    } else if (treeStage < 4) {
+      stage4Shown = false;
+      clearTimeout(autoSantaTimer);
+      hideTreeHint();
+    }
+    updateTreeNotes(planted, pStage !== null);
+  };
+
+  function pokeTree() {
+    if (treePreview !== null && /^[0-4]$/.test(treePreview)) {
+      if (+treePreview < 4) {
+        treePreview = String(+treePreview + 1);
+        syncTree();
+      } else {
+        summonSanta();
+      }
+    } else if (treeStage === 4) {
+      summonSanta();
+    } else {
+      tapStreak++;
+      clearTimeout(tapReset);
+      tapReset = setTimeout(() => { tapStreak = 0; }, 1200);
+      if (tapStreak >= 3) {
+        tapStreak = 0;
+        previewOpen = true;
+        treePreview = '0';
+      }
+      syncTree();
+    }
+    treeWrap.classList.remove('shake');
+    void treeWrap.offsetWidth;
+    treeWrap.classList.add('shake');
+    if (treeStage !== 4 && treeStatusText) snowmanSay(treeStatusText, 3.8);
+  }
+  function closePreview() {
+    previewOpen = false;
+    treePreview = null;
+    syncTree();
+    snowmanSay(ME || ORG?.game ? 'Back to your real Secret Santa tree!' : 'Preview closed! Set up a group to plant your real tree.', 3.2);
+  }
+  $('#previewTreeBtn')?.addEventListener('click', () => {
+    if (previewOpen) return closePreview();
+    previewOpen = true;
+    treePreview = '0';
+    syncTree();
+    treeWrap.classList.remove('shake');
+    void treeWrap.offsetWidth;
+    treeWrap.classList.add('shake');
+    snowmanSay(treeStatusText, 4.2);
+  });
+  $('#closePreviewBtn')?.addEventListener('click', closePreview);
+  previewPanel?.addEventListener('click', e => {
+    const sb = e.target.closest('[data-pstage]');
+    if (sb) {
+      previewOpen = true;
+      treePreview = sb.dataset.pstage;
+      syncTree();
+      treeWrap.classList.remove('shake');
+      void treeWrap.offsetWidth;
+      treeWrap.classList.add('shake');
+      if (treeStage !== 4) snowmanSay(treeStatusText, 3.8);
+      return;
+    }
+    const ab = e.target.closest('[data-pact]');
+    if (!ab) return;
+    const act = ab.dataset.pact;
+    if (act === 'snow50' || act === 'snow100') {
+      if (treeStage === 4) { previewOpen = true; treePreview = '3'; syncTree(); }
+      thankTimer = 0;
+      state = 'calm';
+      cols.fill(Math.round(smH * (act === 'snow100' ? .96 : .56)));
+      updateSnowmanUI(snowAtSnowman());
+    } else if (act === 'plow') {
+      if (treeStage === 4) { previewOpen = true; treePreview = '3'; syncTree(); }
+      for (let i = 0; i < COLS; i++) cols[i] = Math.max(cols[i], 28);
+      startPlow();
+    } else if (act === 'santa') {
+      previewOpen = true;
+      treePreview = '4';
+      stage4Shown = true;
+      clearTimeout(autoSantaTimer);
+      syncTree();
+      summonSanta({ auto: false });
+    } else if (act === 'elves') {
+      previewOpen = true;
+      treePreview = '4';
+      stage4Shown = true;
+      clearTimeout(autoSantaTimer);
+      syncTree();
+      if (!gifts.length) {
+        gifts.push(GIFT_LAYOUT[0], GIFT_LAYOUT[1]);
+        renderGifts();
+      }
+      summonElves();
+    } else if (act === 'draw') {
+      playShow('Rudolph', () => {});
+    }
+  });
+  treeGiftsEl.addEventListener('click', e => {
+    e.stopPropagation();
+    summonElves();
+  });
+  treeGiftsEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); summonElves(); }
+  });
+  treeWrap.addEventListener('click', pokeTree);
+  treeWrap.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pokeTree(); } });
+
   addEventListener('resize', resize);
   resize();
+  syncTree();
+  setInterval(syncTree, 10000);
   if (!reduce) requestAnimationFrame(tick);
 })();
 
@@ -1172,6 +1831,7 @@ async function route() {
     $('#codeIn').value = fmtCode(c); return login(c);
   }
   if (h === 'organize') return showOrg();
+  if (new URLSearchParams(location.search).has('preview')) return show('vLogin');
   if (ME) return ME.drawn ? showDash() : showDrawView();
   const saved = ls.get('ss-code');
   if (saved) return login(saved, true);
