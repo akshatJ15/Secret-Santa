@@ -1,0 +1,5 @@
+{
+  "name": "Secret Santa",
+  "description": "A festive Secret Santa gift exchange organizer with encrypted private codes, live wishlists, anonymous chat, and an animated draw show.",
+  "requestFramePermissions": []
+}
