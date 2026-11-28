@@ -141,6 +141,8 @@ input:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(192,2
 .music.playing .bars i:nth-child(2){animation-delay:-.3s}.music.playing .bars i:nth-child(3){animation-delay:-.6s}
 @keyframes eq{from{height:3px}to{height:14px}}
 .music.off .bars i{background:#9fb3aa}
+.music.waiting{animation:musicNudge 1.6s ease-in-out infinite}
+@keyframes musicNudge{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.3),0 0 0 0 rgba(240,180,67,.55)}50%{box-shadow:0 8px 24px rgba(0,0,0,.3),0 0 0 9px rgba(240,180,67,0)}}
 body{padding-bottom:130px}
 
 /* ---------- footer snow, snowman & snowplow ---------- */
@@ -240,7 +242,7 @@ body{padding-bottom:130px}
 
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.grid3,.grid2{grid-template-columns:minmax(0,1fr)}.prow{grid-template-columns:22px minmax(0,1fr) 44px}.prow .em{grid-column:2/3}.wrow{grid-template-columns:minmax(0,1fr) 44px}.wrow .wlk{grid-column:1/2}.inv{grid-template-columns:minmax(0,1fr)}.top .brand{font-size:22px}#snowmanWrap{width:80px;right:12px}#treeWrap{width:82px;right:94px}#treeGifts{width:104px;height:36px}.t-gift{width:19px;height:18px}#flySleigh{width:210px}#elfCrew{width:42px}#snowUi{right:10px;bottom:106px}#snowBubble{max-width:196px}#plowTruck{width:144px}}
-@media(prefers-reduced-motion:reduce){.drawBtn,.rd,.santa svg,#snow i,.music.playing .bars i,#snowmanWrap .sm-rig,#snowmanWrap .sm-head,#snowmanWrap .sm-arm-l,#snowmanWrap .sm-arm-r,#snowmanWrap .sm-scarf-tail,#snowmanWrap .sm-eyes,#snowmanWrap .sm-eye,#snowmanWrap.blinking .sm-eye,#snowmanWrap.shiver .sm-rig,#plowTruck.plowing .plow-wheel,#treeWrap .t-light-a,#treeWrap .t-light-b,#treeWrap .t-star,#treeWrap.shake svg.tree-svg,#elfCrew.walking .elf-rig,#elfCrew.packing .elf-rig,.t-gift{animation:none}}
+@media(prefers-reduced-motion:reduce){.music.waiting,.drawBtn,.rd,.santa svg,#snow i,.music.playing .bars i,#snowmanWrap .sm-rig,#snowmanWrap .sm-head,#snowmanWrap .sm-arm-l,#snowmanWrap .sm-arm-r,#snowmanWrap .sm-scarf-tail,#snowmanWrap .sm-eyes,#snowmanWrap .sm-eye,#snowmanWrap.blinking .sm-eye,#snowmanWrap.shiver .sm-rig,#plowTruck.plowing .plow-wheel,#treeWrap .t-light-a,#treeWrap .t-light-b,#treeWrap .t-star,#treeWrap.shake svg.tree-svg,#elfCrew.walking .elf-rig,#elfCrew.packing .elf-rig,.t-gift{animation:none}}
 </style>
 <script src="config.js"></script>
 </head><body>
@@ -1297,26 +1299,35 @@ function musicUI() {
   const playing = !bgm.paused;
   mBtn.classList.toggle('playing', playing); mBtn.classList.toggle('off', !musicOn);
   mBtn.setAttribute('aria-pressed', String(playing));
-  $('#musicLbl').textContent = playing ? 'Music on' : musicOn ? 'Play music' : 'Music off';
+  // Music is on by default; until the browser lets it start, invite a tap.
+  mBtn.classList.toggle('waiting', musicOn && !playing && !musicStarted);
+  $('#musicLbl').textContent = playing ? 'Music on' : !musicOn ? 'Music off' : musicStarted ? 'Play music' : 'Tap anywhere for music';
 }
-const startMusic = () => { if (musicOn && bgm.paused) bgm.play().catch(() => {}); };
+// Resolves true once music is actually playing (the browser may refuse until the visitor taps).
+const startMusic = () => (!musicOn || !bgm.paused) ? Promise.resolve(!bgm.paused) : bgm.play().then(() => true, () => false);
 bgm.addEventListener('ended', () => { track = (track + 1) % playlist.length; bgm.src = playlist[track]; startMusic(); });
+let musicStarted = false;
+bgm.addEventListener('playing', () => { musicStarted = true; musicUI(); });
 ['play', 'pause'].forEach(ev => bgm.addEventListener(ev, musicUI));
 bgm.addEventListener('error', () => { mBtn.hidden = true; });
-// Browsers only allow sound after the visitor's first tap, click or key press.
-const unlock = e => {
+// Music is on by default. Browsers only allow sound after the visitor's first tap, click or key press,
+// so try on load and again on every interaction until it really plays.
+// (On phones a tap only counts when the finger lifts, so listen for touchend/click, not touchstart.)
+const UNLOCK_EVENTS = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
+const stopUnlock = () => UNLOCK_EVENTS.forEach(ev => removeEventListener(ev, unlock, true));
+function unlock(e) {
   if (mBtn.contains(e.target)) return;
-  startMusic();
-  if (!bgm.paused || !musicOn) ['pointerdown', 'keydown', 'touchstart'].forEach(ev => removeEventListener(ev, unlock, true));
-};
-['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, unlock, true));
+  if (!musicOn) return stopUnlock();
+  startMusic().then(ok => { if (ok) stopUnlock(); });
+}
+UNLOCK_EVENTS.forEach(ev => addEventListener(ev, unlock, true));
 mBtn.addEventListener('click', () => {
   if (musicOn && bgm.paused) return startMusic();
   musicOn = !musicOn; ls.set('ss-music', musicOn);
   musicOn ? startMusic() : bgm.pause(); musicUI();
 });
 const duck = on => { bgm.volume = on ? QUIET : VOL; };
-musicUI(); startMusic();
+musicUI(); startMusic().then(ok => { if (ok) stopUnlock(); });
 
 /* ---------- falling snow, snowman thresholds, snowplow, tree, Santa & elves ---------- */
 (() => {
