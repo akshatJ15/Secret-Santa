@@ -322,7 +322,8 @@ body{padding-bottom:130px}
       <button class="btn wide" id="loginBtn" type="submit">Open my Secret Santa</button>
       <p class="status" id="loginMsg" role="status"></p>
     </form>
-    <p class="foot">Organizing? <a href="#organize" class="link">Set up or manage your groups</a><span id="previewSep"> · </span><button class="link" id="previewTreeBtn" type="button">Preview everything</button></p>
+    <p class="foot">Organizing? <a href="#organize" class="link">Host Secret Santa</a><!-- Testing only, hidden for visitors (preview still works by adding ?preview to the address):
+      <span id="previewSep"> · </span><button class="link" id="previewTreeBtn" type="button">Preview everything</button> --></p>
     <p class="foot" id="loginTreeNote" style="margin-top:8px" hidden></p>
     <div class="card" id="previewPanel" hidden>
       <div class="row" style="justify-content:space-between;margin-bottom:6px">
@@ -1940,14 +1941,15 @@ musicUI(); startMusic().then(ok => { if (ok) stopUnlock(); });
     } else if (treeStage === 4) {
       summonSanta();
     } else {
-      tapStreak++;
-      clearTimeout(tapReset);
-      tapReset = setTimeout(() => { tapStreak = 0; }, 1200);
-      if (tapStreak >= 3) {
-        tapStreak = 0;
-        previewOpen = true;
-        treePreview = '0';
-      }
+      // Testing only, switched off for visitors: three quick taps on the tree opened the preview.
+      // tapStreak++;
+      // clearTimeout(tapReset);
+      // tapReset = setTimeout(() => { tapStreak = 0; }, 1200);
+      // if (tapStreak >= 3) {
+      //   tapStreak = 0;
+      //   previewOpen = true;
+      //   treePreview = '0';
+      // }
       syncTree();
     }
     treeWrap.classList.remove('shake');
